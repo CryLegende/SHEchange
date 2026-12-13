@@ -24,8 +24,12 @@ final class Textes {
     private static final MiniMessage MM = MiniMessage.miniMessage();
     private static final String[] PREFIXES = {"succes", "info", "avertissement", "erreur"};
 
+    private static final int CACHE_MAX = 2000;
+
     private final YamlConfiguration yaml;
     private final Map<String, String> prefixes = new java.util.HashMap<>();
+    /** Textes déjà lus (les composants ne changent jamais) : un menu redessiné ne relit pas ses textes. */
+    private final Map<String, Component> lus = new java.util.concurrent.ConcurrentHashMap<>();
 
     Textes(YamlConfiguration yaml) {
         this.yaml = yaml;
@@ -103,6 +107,21 @@ final class Textes {
     }
 
     Component lire(String texte, TagResolver... resolveurs) {
+        if (resolveurs.length == 0) {
+            Component c = lus.get(texte);
+            if (c == null) {
+                c = lireSansCache(texte);
+                if (lus.size() >= CACHE_MAX) {
+                    lus.clear();
+                }
+                lus.put(texte, c);
+            }
+            return c;
+        }
+        return lireSansCache(texte, resolveurs);
+    }
+
+    private Component lireSansCache(String texte, TagResolver... resolveurs) {
         String t = depuisLegacy(texte);
         for (Map.Entry<String, String> p : prefixes.entrySet()) {
             if (t.contains(p.getKey())) {
