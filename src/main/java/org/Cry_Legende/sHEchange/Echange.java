@@ -33,7 +33,7 @@ import java.util.UUID;
 final class Echange {
 
     enum Raison {
-        BOUTON("bouton"), FERME("ferme"), DECONNEXION("deconnexion"), MORT("mort"), DEGAT("degat"),
+        BOUTON("bouton"), FERME("ferme"), MENU("menu"), DECONNEXION("deconnexion"), MORT("mort"), DEGAT("degat"),
         TELEPORTATION("teleportation"), MONDE("monde"), MODE("mode"), ARRET("arret"), STAFF("staff");
 
         final String cle;
@@ -145,14 +145,26 @@ final class Echange {
     /** Ouvre le menu chez les deux joueurs. Fil principal. */
     synchronized void ouvrir() {
         for (Cote c : cotes) {
-            Player p = c.joueur();
             c.menu = new Menu(this, c.indice, plugin.textes().texte("menu.titre", "joueur", cotes[1 - c.indice].nom));
             c.menu.dessiner();
-            if (p != null) {
-                p.openInventory(c.menu.getInventory());
-                reglages.son("debut").jouer(p);
-            }
         }
+        for (Cote c : cotes) {
+            Player p = c.joueur();
+            if (!afficher(p, c)) {
+                annuler(Raison.MENU, null);
+                return;
+            }
+            reglages.son("debut").jouer(p);
+        }
+    }
+
+    /** Ouvre le menu du joueur ; faux si un autre plugin l'a refusé (le joueur ne serait pas dans l'échange qu'il voit). */
+    private boolean afficher(Player p, Cote c) {
+        if (p == null || !p.isOnline()) {
+            return false;
+        }
+        p.openInventory(c.menu.getInventory());
+        return p.getOpenInventory().getTopInventory().getHolder(false) == c.menu;
     }
 
     private void dessiner() {
@@ -470,8 +482,8 @@ final class Echange {
 
     private void rouvrir(Player p, Cote c) {
         c.saisie = 0;
-        if (phase == Phase.OUVERT && p.isOnline()) {
-            p.openInventory(c.menu.getInventory());
+        if (phase == Phase.OUVERT && p.isOnline() && !afficher(p, c)) {
+            annuler(Raison.MENU, null);
         }
     }
 
@@ -555,7 +567,8 @@ final class Echange {
             return;
         }
         for (Cote c : cotes) {
-            if (c.saisie != 0) {
+            // en saisie, ou menu fermé juste avant la fin (l'annulation suit au tick suivant) : rien ne part
+            if (c.saisie != 0 || c.menuFerme) {
                 etat.offreChangee();
                 dessiner();
                 return;
@@ -565,6 +578,13 @@ final class Echange {
         for (int i = 0; i < 2; i++) {
             if (cotes[i].exp > exp[i]) {
                 echecFinal(i, "exp", p);
+                return;
+            }
+        }
+        long[] expApres = Experience.apres(exp[0], exp[1], cotes[0].exp, cotes[1].exp);
+        for (int i = 0; i < 2; i++) {
+            if (Experience.depasse(exp[i], expApres[i])) {
+                echecFinal(i, "exp-max", p);
                 return;
             }
         }
@@ -608,9 +628,11 @@ final class Echange {
                 }
             }
         }
-        if (cotes[0].exp > 0 || cotes[1].exp > 0) {
-            Experience.fixer(p[0], exp[0] - cotes[0].exp + cotes[1].exp);
-            Experience.fixer(p[1], exp[1] - cotes[1].exp + cotes[0].exp);
+        for (int i = 0; i < 2; i++) {
+            // seul un côté dont l'EXP change est réécrit
+            if (expApres[i] != exp[i]) {
+                Experience.fixer(p[i], expApres[i]);
+            }
         }
         phase = Phase.FINI;
         List<ItemStack> donne0 = cotes[0].offre.vider();
@@ -719,7 +741,7 @@ final class Echange {
             if (p != null) {
                 String qui = c.id.equals(cause) ? ".soi" : ".autre";
                 String cle = "annule." + raison.cle + qui;
-                if (raison == Raison.ARRET || raison == Raison.STAFF) {
+                if (raison == Raison.ARRET || raison == Raison.STAFF || raison == Raison.MENU) {
                     cle = "annule." + raison.cle;
                 }
                 plugin.textes().envoyer(p, cle, "joueur", cotes[1 - c.indice].nom);

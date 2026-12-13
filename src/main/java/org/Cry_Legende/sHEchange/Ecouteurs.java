@@ -40,7 +40,9 @@ final class Ecouteurs implements Listener {
         if (m == null || !(e.getWhoClicked() instanceof Player p)) {
             return;
         }
-        if (!plugin.principal() || m.echange.coteDe(p.getUniqueId()) == null) {
+        Echange.Cote c = m.echange.coteDe(p.getUniqueId());
+        // un clic n'agit que sur le côté de celui qui clique : le menu d'un autre (vu par un autre plugin) est refusé
+        if (!plugin.principal() || c == null || c.indice != m.cote) {
             e.setCancelled(true);
             return;
         }

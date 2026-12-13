@@ -180,6 +180,10 @@ fin:
     exp:
       soi: "<erreur>Vous n'avez plus assez d'<red>EXP</red>, rien n'a été échangé."
       autre: "<erreur><red>{joueur}</red> n'a plus assez d'EXP, rien n'a été échangé."
+    # Le receveur atteindrait plus d'EXP que le jeu n'en garde (2 147 483 647 points) : le surplus serait perdu.
+    exp-max:
+      soi: "<erreur>Vous avez trop d'<red>EXP</red> pour en recevoir encore, rien n'a été échangé."
+      autre: "<erreur><red>{joueur}</red> a trop d'EXP pour en recevoir encore, rien n'a été échangé."
     economie: "<erreur>L'argent n'a pas pu être échangé, rien n'a bougé. Réessayez."
 
 # Échange annulé, à chaque joueur. Chacun récupère son offre. .soi : celui qui l'a causé, .autre : son partenaire.
@@ -209,6 +213,8 @@ annule:
   mode:
     soi: "<avertissement>Échange avec <gold>{joueur}</gold> annulé, vous avez changé de mode de jeu."
     autre: "<avertissement><gold>{joueur}</gold> a changé de mode de jeu, l'échange est <gold>annulé</gold>."
+  # Le menu n'a pas pu s'ouvrir (refusé par un autre plugin), les deux joueurs.
+  menu: "<avertissement>L'échange avec <gold>{joueur}</gold> est <gold>annulé</gold>, le menu n'a pas pu s'ouvrir."
   # Arrêt du serveur ou rechargement du plugin (les deux joueurs).
   arret: "<avertissement>L'échange avec <gold>{joueur}</gold> est <gold>annulé</gold>, le serveur redémarre."
   # /shechange cancel (les deux joueurs).
@@ -224,6 +230,7 @@ journal:
 raisons:
   bouton: "annulé par un joueur"
   ferme: "menu fermé"
+  menu: "menu refusé"
   deconnexion: "déconnexion"
   mort: "mort"
   degat: "dégât subi"

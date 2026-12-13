@@ -37,6 +37,23 @@ class CalculsTest {
         }
     }
 
+    /** Un échange qui pousserait l'EXP d'un joueur au-delà de ce que le jeu garde est refusé ; un côté inchangé est laissé. */
+    @Test
+    void expAuDelaDeLaLimiteRefusee() {
+        long gros = Experience.pointsDuNiveau(25_000);
+        assertTrue(gros > Experience.MAX);
+        long[] apres = Experience.apres(1_000, gros, 10, 0);
+        assertEquals(990, apres[0]);
+        assertEquals(gros + 10, apres[1]);
+        assertFalse(Experience.depasse(1_000, apres[0]));
+        assertTrue(Experience.depasse(gros, apres[1]), "le surplus serait perdu");
+        // un joueur au-delà de la limite qui ne reçoit ni ne donne rien n'est pas touché
+        long[] rien = Experience.apres(gros, 50, 0, 0);
+        assertFalse(Experience.depasse(gros, rien[0]));
+        assertFalse(Experience.depasse(Experience.MAX - 5, Experience.apres(Experience.MAX - 5, 10, 0, 5)[0]));
+        assertTrue(Experience.depasse(Experience.MAX - 5, Experience.apres(Experience.MAX - 5, 10, 0, 6)[0]));
+    }
+
     @Test
     void montantsEcritsParLesJoueurs() {
         assertEquals(0, new BigDecimal("50000").compareTo(Echange.lireMontant("50k", true)));
