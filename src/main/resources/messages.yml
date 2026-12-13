@@ -1,0 +1,282 @@
+# Textes de SHEchange, en MiniMessage (https://docs.advntr.dev/minimessage/format) ; les codes & marchent aussi.
+#
+# Préfixes : <succes>, <info>, <avertissement> ou <erreur> en tête d'un texte mettent le préfixe de la section
+# « prefixes » (sa couleur suit le type du message). Valeurs : {joueur}, {montant}... comme écrit à côté de chaque
+# texte. Un texte peut avoir plusieurs lignes (liste). Un texte vide ("") n'affiche rien.
+# Les « < » à afficher tels quels s'écrivent \<.
+
+prefixes:
+  succes: "<gray><b>« </b><green><b>SH </b><dark_gray><b>» </b><gray>"
+  info: "<gray><b>« </b><yellow><b>SH </b><dark_gray><b>» </b><gray>"
+  avertissement: "<gray><b>« </b><gold><b>SH </b><dark_gray><b>» </b><gray>"
+  erreur: "<gray><b>« </b><red><b>SH </b><dark_gray><b>» </b><gray>"
+
+# /echange sans rien derrière.
+usage: '<info>Tapez <yellow>/echange \<joueur></yellow> pour proposer un échange, <yellow>/echange couper</yellow> pour ne plus en recevoir.'
+
+demande:
+  # À celui qui envoie la demande. {joueur} : celui qui la reçoit.
+  envoyee: "<succes>Demande d'échange envoyée à <green>{joueur}</green>."
+  # À celui qui la reçoit. {joueur} : celui qui l'envoie. Les boutons lancent /echange accepter et /echange refuser.
+  recue:
+    - "<info><yellow>{joueur}</yellow> veut faire un <yellow>échange</yellow> avec vous !"
+    - '<gray><b>« </b><click:run_command:"/echange accepter {joueur}"><hover:show_text:"<gray>Cliquez pour accepter"><green>Accepter</green></hover></click> <dark_gray>| <click:run_command:"/echange refuser {joueur}"><hover:show_text:"<gray>Cliquez pour refuser"><red>Refuser</red></hover></click><dark_gray><b> »</b> <gray>(Cliquez)'
+  deja-envoyee: "<erreur>Une demande d'échange a déjà été envoyée à <red>{joueur}</red>."
+  # La demande n'a pas eu de réponse à temps.
+  expiree-envoyeur: "<info>Votre demande d'échange à <yellow>{joueur}</yellow> a <yellow>expiré</yellow>."
+  expiree-cible: "<info>La demande d'échange de <yellow>{joueur}</yellow> a <yellow>expiré</yellow>."
+  aucune: "<erreur>Vous n'avez reçu aucune demande d'échange."
+  aucune-de: "<erreur>Vous n'avez pas de demande d'échange de <red>{joueur}</red>."
+  plusieurs: "<erreur>Vous avez plusieurs demandes, précisez le pseudo du joueur."
+  # Celui qui avait fait la demande est parti entre-temps.
+  parti: "<erreur><red>{joueur}</red> n'est plus connecté."
+  # À celui qui refuse, puis à celui qui avait demandé.
+  refusee: "<info>Demande d'échange de <yellow>{joueur}</yellow> refusée."
+  refusee-par: "<erreur><red>{joueur}</red> a refusé votre demande d'échange."
+
+# /echange couper
+couper:
+  coupe: "<avertissement>Vous ne recevez <gold>plus</gold> de demandes d'échange. <gray>(/echange couper)"
+  retabli: "<succes>Vous recevez <green>de nouveau</green> les demandes d'échange."
+
+# Demande ou acceptation impossible. -soi : le joueur qui tape la commande, -cible : l'autre.
+refus:
+  permission: "<gray><b>« </b><white><b>SH </b><dark_gray><b>» </b><white>Commande inconnue, essayez autre chose."
+  hors-ligne: "<erreur>Ce joueur n'est pas connecté."
+  soi-meme: "<erreur>Vous ne pouvez pas échanger avec vous-même."
+  cache-soi: "<erreur>Vous ne pouvez pas échanger en étant caché."
+  coupe-soi: "<avertissement>Vous avez coupé les demandes, rétablissez-les avec <gold>/echange couper</gold>."
+  coupe-cible: "<erreur><red>{joueur}</red> n'accepte pas les demandes d'échange."
+  permission-cible: "<erreur><red>{joueur}</red> n'est pas autorisé à échanger."
+  # {distance} : regles.distance-max
+  distance: "<erreur><red>{joueur}</red> est trop loin, approchez-vous à moins de <red>{distance}</red> blocs."
+  autre-monde: "<erreur><red>{joueur}</red> n'est pas dans le même monde que vous."
+  deja-soi: "<erreur>Vous êtes déjà dans un échange."
+  deja-cible: "<erreur><red>{joueur}</red> est déjà dans un échange."
+  monde-soi: "<erreur>Pas d'échange pendant un <red>mini-jeu</red>."
+  monde-cible: "<erreur><red>{joueur}</red> est dans un <red>mini-jeu</red>, il ne peut pas échanger."
+  mode-soi: "<erreur>Vous ne pouvez pas échanger dans ce mode de jeu."
+  mode-cible: "<erreur><red>{joueur}</red> ne peut pas échanger pour le moment."
+  occupe-soi: "<erreur>Vous ne pouvez pas échanger en dormant."
+  occupe-cible: "<erreur><red>{joueur}</red> ne peut pas échanger pour le moment."
+
+# Le menu d'échange. {joueur} : l'autre joueur, {montant} : SHCoins ou EXP offerts, {secondes} : compte à rebours.
+menu:
+  titre: "<dark_gray><b>Échange</b> <dark_gray>| {joueur}"
+  statut:
+    pas-pret:
+      nom: "<red>Vous n'êtes pas prêt"
+      lore:
+        - ""
+        - "<dark_gray><b>« </b><gray>Posez vos objets à gauche <dark_gray><b>»"
+        - ""
+        - "<gray><i>(( <green>Cliquez quand votre offre est prête</green> ))"
+    pret:
+      nom: "<green>Vous êtes prêt"
+      lore:
+        - ""
+        - "<dark_gray><b>« </b><gray>En attente de <yellow>{joueur}</yellow>... <dark_gray><b>»"
+        - ""
+        - "<gray><i>(( <red>Cliquez pour changer votre offre</red> ))"
+    decompte:
+      nom: "<green>Échange dans <b>{secondes}</b> s"
+      lore:
+        - ""
+        - "<gray><i>(( <red>Cliquez pour arrêter</red> ))"
+  statut-partenaire:
+    pas-pret:
+      nom: "<red>{joueur} n'est pas prêt"
+      lore: []
+    pret:
+      nom: "<green>{joueur} est prêt"
+      lore: []
+    decompte:
+      nom: "<green>Échange dans <b>{secondes}</b> s"
+      lore: []
+  annuler:
+    nom: "<red>Annuler l'échange"
+    lore:
+      - ""
+      - "<gray><i>(( <red>Cliquez pour annuler</red> ))"
+  argent:
+    nom: "<gold>Vos SHCoins"
+    lore:
+      - ""
+      - "<dark_gray><b>« </b><gray>Vous donnez <gold>{montant} SHCoins</gold> <dark_gray><b>»"
+      - ""
+      - "<gray><i>(( <yellow>Cliquez pour changer le montant</yellow> ))"
+  argent-partenaire:
+    nom: "<gold>SHCoins de {joueur}"
+    lore:
+      - ""
+      - "<dark_gray><b>« </b><gray>{joueur} donne <gold>{montant} SHCoins</gold> <dark_gray><b>»"
+  exp:
+    nom: "<green>Votre EXP"
+    lore:
+      - ""
+      - "<dark_gray><b>« </b><gray>Vous donnez <green>{montant} EXP</green> <dark_gray><b>»"
+      - ""
+      - "<gray><i>(( <yellow>Cliquez pour changer le montant</yellow> ))"
+  exp-partenaire:
+    nom: "<green>EXP de {joueur}"
+    lore:
+      - ""
+      - "<dark_gray><b>« </b><gray>{joueur} donne <green>{montant} EXP</green> <dark_gray><b>»"
+  # Les deux offres sont vides : prêt refusé.
+  offre-vide: "<erreur>Ajoutez quelque chose à l'échange avant d'être prêt."
+  # Prêt refusé : le joueur n'a plus ce qu'il offre. {solde} : ce qu'il a.
+  plus-assez-argent: "<erreur>Vous n'avez plus que <red>{solde} SHCoins</red>, changez votre offre."
+  plus-assez-exp: "<erreur>Vous n'avez plus que <red>{solde} EXP</red>, changez votre offre."
+  # Maj-clic sur une de ses cases, inventaire plein.
+  inventaire-plein: "<erreur>Votre inventaire est plein."
+
+# Saisie d'un montant (dialogue, ou chat pour les clients trop anciens). {joueur} : l'autre joueur, {solde} : ce que
+# le joueur a, {montant} : ce qu'il offre déjà.
+saisie:
+  argent:
+    titre:
+      - "<gray><b>« </b><gold><b>SkyHand</b> <dark_gray><b>»"
+      - "<white>SHCoins à donner à {joueur}"
+    corps:
+      - "<gray>Vous avez <gold>{solde} SHCoins</gold>."
+      - "<gray>Écrivez un montant comme <yellow>50000</yellow>, <yellow>50k</yellow> ou <yellow>1,5M</yellow>, ou <yellow>0</yellow> pour ne rien donner."
+    champ: "<gray>Montant en SHCoins"
+    # Chat, si le client ne sait pas afficher les dialogues. {mot} : saisie.mot-annuler
+    chat: "<info>Écrivez dans le chat les <yellow>SHCoins</yellow> à donner à {joueur} (vous en avez {solde}), ou <yellow>{mot}</yellow>."
+  exp:
+    titre:
+      - "<gray><b>« </b><green><b>SkyHand</b> <dark_gray><b>»"
+      - "<white>EXP à donner à {joueur}"
+    corps:
+      - "<gray>Vous avez <green>{solde} EXP</green>."
+      - "<gray>Écrivez un nombre de points comme <yellow>500</yellow> ou <yellow>1,5k</yellow>, ou <yellow>0</yellow> pour ne rien donner."
+    champ: "<gray>Points d'EXP"
+    chat: "<info>Écrivez dans le chat l'<yellow>EXP</yellow> à donner à {joueur} (vous en avez {solde}), ou <yellow>{mot}</yellow>."
+  valider: "<green>Valider"
+  annuler: "<red>Annuler"
+  # Mot qui abandonne la saisie par le chat.
+  mot-annuler: "annuler"
+  illisible: "<red>Montant illisible, écrivez par exemple 50000, 50k ou 1,5M."
+  trop-argent: "<red>Vous n'avez que {solde} SHCoins."
+  trop-exp: "<red>Vous n'avez que {solde} EXP."
+  # Pas de réponse dans le délai (saisie.delai de config.yml) : le menu revient.
+  expiree: "<info>Saisie abandonnée, le menu de l'échange revient."
+
+# Fin de l'échange, à chaque joueur. {joueur} : l'autre joueur. <objet> : l'objet avec son nom et son infobulle.
+fin:
+  titre: "<gray><b>« </b><green><b>SH </b><dark_gray><b>» </b><green>Échange <dark_gray>• <gray>avec <green>{joueur}"
+  recu-argent: "<dark_gray> • <green>+{montant} SHCoins <gray>(/money)"
+  recu-exp: "<dark_gray> • <green>+{montant} EXP <gray>(/exp)"
+  recu-objet: "<dark_gray> • <white>+{quantite} <objet>"
+  donne-argent: "<dark_gray> • <red>-{montant} SHCoins"
+  donne-exp: "<dark_gray> • <red>-{montant} EXP"
+  donne-objet: "<dark_gray> • <red>-{quantite} <objet>"
+  # Vérification juste avant l'échange ratée : rien n'a bougé, les deux joueurs doivent se remettre prêts.
+  # .soi : le joueur à qui il manque, .autre : son partenaire ({joueur} : celui à qui il manque).
+  echec:
+    argent:
+      soi: "<erreur>Vous n'avez plus assez de <red>SHCoins</red>, rien n'a été échangé."
+      autre: "<erreur><red>{joueur}</red> n'a plus assez de SHCoins, rien n'a été échangé."
+    exp:
+      soi: "<erreur>Vous n'avez plus assez d'<red>EXP</red>, rien n'a été échangé."
+      autre: "<erreur><red>{joueur}</red> n'a plus assez d'EXP, rien n'a été échangé."
+    economie: "<erreur>L'argent n'a pas pu être échangé, rien n'a bougé. Réessayez."
+
+# Échange annulé, à chaque joueur. Chacun récupère son offre. .soi : celui qui l'a causé, .autre : son partenaire.
+# {joueur} : l'autre joueur.
+annule:
+  bouton:
+    soi: "<avertissement>Échange avec <gold>{joueur}</gold> annulé."
+    autre: "<avertissement><gold>{joueur}</gold> a <gold>annulé</gold> l'échange."
+  ferme:
+    soi: "<avertissement>Échange avec <gold>{joueur}</gold> annulé, vous avez fermé le menu."
+    autre: "<avertissement><gold>{joueur}</gold> a fermé le menu, l'échange est <gold>annulé</gold>."
+  deconnexion:
+    soi: ""
+    autre: "<avertissement><gold>{joueur}</gold> s'est déconnecté, l'échange est <gold>annulé</gold>."
+  mort:
+    soi: "<avertissement>Vous êtes mort, l'échange avec <gold>{joueur}</gold> est <gold>annulé</gold>."
+    autre: "<avertissement><gold>{joueur}</gold> est mort, l'échange est <gold>annulé</gold>."
+  degat:
+    soi: "<erreur>Échange annulé, vous avez subi un <red>dégât</red>."
+    autre: "<erreur>Échange annulé, <red>{joueur}</red> a subi un dégât."
+  teleportation:
+    soi: "<avertissement>Échange avec <gold>{joueur}</gold> annulé, vous avez été téléporté."
+    autre: "<avertissement><gold>{joueur}</gold> a été téléporté, l'échange est <gold>annulé</gold>."
+  monde:
+    soi: "<avertissement>Échange avec <gold>{joueur}</gold> annulé, vous avez changé de monde."
+    autre: "<avertissement><gold>{joueur}</gold> a changé de monde, l'échange est <gold>annulé</gold>."
+  mode:
+    soi: "<avertissement>Échange avec <gold>{joueur}</gold> annulé, vous avez changé de mode de jeu."
+    autre: "<avertissement><gold>{joueur}</gold> a changé de mode de jeu, l'échange est <gold>annulé</gold>."
+  # Arrêt du serveur ou rechargement du plugin (les deux joueurs).
+  arret: "<avertissement>L'échange avec <gold>{joueur}</gold> est <gold>annulé</gold>, le serveur redémarre."
+  # /shechange cancel (les deux joueurs).
+  staff: "<avertissement>Un membre du staff a <gold>annulé</gold> votre échange avec <gold>{joueur}</gold>."
+
+# Raisons d'annulation dans l'historique du staff.
+raisons:
+  bouton: "annulé par un joueur"
+  ferme: "menu fermé"
+  deconnexion: "déconnexion"
+  mort: "mort"
+  degat: "dégât subi"
+  teleportation: "téléportation"
+  monde: "changement de monde"
+  mode: "mode de jeu"
+  arret: "arrêt ou rechargement"
+  staff: "par le staff"
+  economie: "erreur d'argent"
+  inconnue: "raison non notée"
+
+admin:
+  # {sous-commandes} : celles que le joueur a le droit d'utiliser.
+  usage: "<info>Tapez <yellow>/shechange {sous-commandes}</yellow>."
+  joueurs-seulement: "<erreur>Commande réservée aux joueurs."
+  recharge: "<succes>config.yml et messages.yml rechargés."
+  recharge-base: "<avertissement>La section <gold>base-de-donnees</gold> a changé, elle sera lue au prochain redémarrage."
+  recharge-erreur: "<erreur><red>{fichier}</red> illisible, rien n'a changé ({erreur})."
+  base-injoignable: "<erreur>La base de données ne répond pas, réessayez dans un instant."
+  log:
+    usage: '<info>Tapez <yellow>/shechange log \<joueur> [page]</yellow>.'
+    vide: "<info>Aucun échange pour <yellow>{joueur}</yellow>."
+    # {total} : nombre d'échanges du joueur.
+    titre: "<gray><b>« </b><yellow><b>SH </b><dark_gray><b>» </b><yellow>Échanges de {joueur} <dark_gray>• <gray>{total} au total, page {page} sur {pages}"
+    # <issue> : admin.log.fait ou admin.log.annule. Survol : ce que chacun a donné ; clic : /shechange show.
+    ligne: "<dark_gray> • <gray>{date} <dark_gray>n°{id} <gray>avec <yellow>{autre}</yellow> <dark_gray>• <issue>"
+    fait: "<green>fait"
+    annule: "<red>annulé <gray>({raison})"
+    survol-titre: "<yellow>{joueur} <gray>a donné"
+    survol-argent: "<dark_gray> • <gold>{montant} SHCoins"
+    survol-exp: "<dark_gray> • <green>{montant} EXP"
+    # <objets> : les objets, en texte.
+    survol-objets: "<dark_gray> • <white><objets>"
+    survol-rien: "<dark_gray> • <gray>rien"
+    # Échange annulé : les objets n'ont pas été notés (chacun a récupéré son offre).
+    survol-offre-rendue: "<dark_gray> • <gray>offre rendue"
+    survol-clic: "<gray><i>(( <yellow>Cliquez pour le détail</yellow> ))"
+    precedente: "<yellow>« Page précédente"
+    separateur: " <dark_gray>| "
+    suivante: "<yellow>Page suivante »"
+  show:
+    usage: '<info>Tapez <yellow>/shechange show \<numéro></yellow>.'
+    introuvable: "<erreur>Aucun échange n°<red>{id}</red>."
+    titre: "<gray><b>« </b><yellow><b>SH </b><dark_gray><b>» </b><yellow>Échange n°{id} <dark_gray>• <gray>{date}"
+    # {joueur1} : celui qui a fait la demande, {joueur2} : celui qui l'a acceptée.
+    joueurs: "<dark_gray> • <gray>Entre <yellow>{joueur1}</yellow> et <yellow>{joueur2}</yellow>"
+    # {duree} : secondes entre l'ouverture du menu et la fin.
+    fait: "<dark_gray> • <green>Fait <gray>en {duree} s"
+    # Rien n'a bougé : chacun a récupéré son offre.
+    annule: "<dark_gray> • <red>Annulé <gray>({raison}), chacun a récupéré son offre"
+    a-donne: "<yellow>{joueur} <gray>a donné"
+    argent: "<dark_gray> • <gold>{montant} SHCoins"
+    exp: "<dark_gray> • <green>{montant} EXP"
+    # <objet> : l'objet avec son infobulle complète au survol.
+    objet: "<dark_gray> • <white>{quantite} <objet>"
+    # Échanges notés avant que les objets soient enregistrés en entier : <texte> = quantité, matière et nom.
+    objet-texte: "<dark_gray> • <white><texte>"
+    rien: "<dark_gray> • <gray>rien"
+  cancel:
+    usage: '<info>Tapez <yellow>/shechange cancel \<joueur></yellow>.'
+    aucun: "<erreur><red>{joueur}</red> n'est dans aucun échange."
+    fait: "<succes>Échange de <green>{joueur}</green> avec <green>{autre}</green> annulé, chacun a récupéré son offre."

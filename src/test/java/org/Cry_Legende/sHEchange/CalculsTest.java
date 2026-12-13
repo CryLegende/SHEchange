@@ -1,0 +1,62 @@
+package org.Cry_Legende.sHEchange;
+
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** EXP (formules vanilla), montants écrits par les joueurs, codes & des textes. */
+class CalculsTest {
+
+    @Test
+    void expDesNiveauxConnus() {
+        assertEquals(0, Experience.pointsDuNiveau(0));
+        assertEquals(352, Experience.pointsDuNiveau(16));
+        assertEquals(394, Experience.pointsDuNiveau(17));
+        assertEquals(1395, Experience.pointsDuNiveau(30));
+        assertEquals(1507, Experience.pointsDuNiveau(31));
+        assertEquals(1628, Experience.pointsDuNiveau(32));
+        assertEquals(30970, Experience.pointsDuNiveau(100));
+    }
+
+    /** Ce que fixer() écrit (niveau, barre) se relit exactement par total(), jusqu'aux très grands totaux. */
+    @Test
+    void expEcriteEtRelueAuPointPres() {
+        long[] totaux = {0, 1, 6, 7, 351, 352, 353, 1627, 1628, 30969, 30970, 123_456, 9_999_999, Integer.MAX_VALUE};
+        for (long t : totaux) {
+            int niveau = Experience.niveauAtteint(t);
+            assertTrue(Experience.pointsDuNiveau(niveau) <= t && Experience.pointsDuNiveau(niveau + 1) > t, "total " + t);
+            float barre = (float) (t - Experience.pointsDuNiveau(niveau)) / Experience.pointsPourSuivant(niveau);
+            assertEquals(t, Experience.total(niveau, barre), "total " + t);
+        }
+        for (long t = 0; t < 200_000; t += 7) {
+            int niveau = Experience.niveauAtteint(t);
+            float barre = (float) (t - Experience.pointsDuNiveau(niveau)) / Experience.pointsPourSuivant(niveau);
+            assertEquals(t, Experience.total(niveau, barre), "total " + t);
+        }
+    }
+
+    @Test
+    void montantsEcritsParLesJoueurs() {
+        assertEquals(0, new BigDecimal("50000").compareTo(Echange.lireMontant("50k", true)));
+        assertEquals(0, new BigDecimal("1500000").compareTo(Echange.lireMontant("1,5M", true)));
+        assertEquals(0, new BigDecimal("2500000").compareTo(Echange.lireMontant("2 500 000", true)));
+        assertEquals(0, new BigDecimal("12.5").compareTo(Echange.lireMontant("12,5", true)));
+        assertEquals(BigDecimal.ZERO, Echange.lireMontant("0", true));
+        assertEquals(BigDecimal.ZERO, Echange.lireMontant("0", false));
+        assertNull(Echange.lireMontant("-5", true));
+        assertNull(Echange.lireMontant("abc", true));
+        assertNull(Echange.lireMontant("6e6", true));
+        assertEquals(0, new BigDecimal("1500").compareTo(Echange.lireMontant("1,5k", false)));
+        assertNull(Echange.lireMontant("12,5", false), "l'EXP se donne en points entiers");
+    }
+
+    @Test
+    void codesEtVersMiniMessage() {
+        assertEquals("<reset><gray><bold>« <reset><green><bold>SH", Textes.depuisLegacy("&7&l« &a&lSH"));
+        assertEquals("<reset><#5DADE2>x", Textes.depuisLegacy("&#5DADE2x"));
+        assertEquals("<green>sans code</green> & rien", Textes.depuisLegacy("<green>sans code</green> & rien"));
+        assertEquals("a {b} c", Textes.remplacer("a {x} c", "x", "{b}"));
+    }
+}

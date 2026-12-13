@@ -1,0 +1,217 @@
+# SHEchange
+#
+# Échanges entre deux joueurs. Un joueur envoie une demande, l'autre l'accepte d'un clic : un menu commun s'ouvre chez
+# les deux. Chacun pose ses objets dans ses cases et choisit les SHCoins et l'EXP qu'il donne (montant écrit dans un
+# dialogue, « 50k » ou « 1,5M » compris). Quand les deux sont prêts, un compte à rebours se lance ; à la fin tout est
+# revérifié (argent, EXP, offres) puis tout part en même temps, ou rien. Changer une offre retire l'état « prêt » des
+# deux. Menu fermé, déconnexion, mort, téléportation, changement de monde ou de mode de jeu, dégât subi, arrêt du
+# serveur ou rechargement du plugin : l'échange est annulé et chacun récupère son offre (dans l'inventaire d'abord, le
+# reste posé sur lui comme un /give). Chaque échange, fait ou annulé, est noté dans la base de données.
+#
+# Commandes des joueurs (permission shechange.use) :
+#   /echange <joueur>            Envoie une demande d'échange (alias /trade). Si ce joueur vous a déjà fait une
+#                                demande, elle est acceptée.
+#   /echange accepter [joueur]   Accepte une demande (les boutons du message font pareil).
+#   /echange refuser [joueur]    Refuse une demande.
+#   /echange couper              Coupe ou rétablit les demandes reçues (gardé sur le joueur, même après un redémarrage).
+#
+# Commandes du staff (console comprise) :
+#   /shechange log <joueur> [page]   Historique des échanges d'un joueur, du plus récent au plus ancien. Survol d'une
+#                                    ligne : ce qui a été donné ; clic : le détail.
+#   /shechange show <numéro>         Détail d'un échange : date, issue, argent, EXP et objets de chacun (survol d'un
+#                                    objet : son infobulle complète).
+#   /shechange cancel <joueur>       Annule l'échange en cours de ce joueur ; chacun récupère son offre.
+#   /shechange reload                Relit config.yml et messages.yml. Un fichier illisible ne change rien et le message
+#                                    le nomme. Les échanges ouverts gardent les réglages de leur début. La section
+#                                    base-de-donnees demande un redémarrage.
+#
+# Permissions :
+#   shechange.use                    /echange (demander, accepter, refuser, couper). Défaut : op (donnée par LuckPerms).
+#   shechange.admin                  Toutes les sous-commandes de /shechange (op) :
+#     shechange.admin.log              log
+#     shechange.admin.show             show
+#     shechange.admin.cancel           cancel
+#     shechange.admin.reload           reload
+#
+# Placeholder (PlaceholderAPI) : %shechange_demandes% = on si le joueur accepte les demandes, off s'il les a coupées.
+#
+# Autres plugins : SHEchange lance l'évènement DemandeEchangeEvent (annulable) avant chaque demande ; un plugin qui
+# l'annule (SHIgnore pour un joueur ignoré) bloque la demande et prévient lui-même le joueur. Le journal de l'argent
+# (SHMoney) voit les SHCoins échangés venir du plugin SHEchange.
+
+# Conditions pour demander et accepter un échange (les deux joueurs).
+regles:
+  # Distance maximale entre les deux joueurs, en blocs, à la demande et à l'acceptation. 0 = sans limite.
+  distance-max: 100
+  # Les deux joueurs doivent être dans le même monde.
+  meme-monde: true
+  # Mondes où l'on ne peut ni demander ni accepter un échange (noms de dossier des mondes).
+  mondes-interdits:
+    - exemple_minijeux
+  # Modes de jeu permis (SURVIVAL, ADVENTURE, CREATIVE, SPECTATOR). Changer de mode pendant un échange pour un mode
+  # qui n'est pas dans la liste l'annule.
+  modes-de-jeu:
+    - SURVIVAL
+  # Une demande sans réponse expire après ce nombre de secondes.
+  expiration-demande: 60
+  # Un dégât subi par l'un des deux annule l'échange.
+  annuler-si-degat: true
+
+# Ce qu'on peut mettre dans un échange, en plus des objets.
+offres:
+  # SHCoins (argent de Vault). Sans Vault, le bouton disparaît.
+  argent: true
+  # EXP, en points.
+  exp: true
+
+# Compte à rebours lancé quand les deux joueurs sont prêts : repetitions × intervalle ticks (20 ticks = 1 seconde).
+decompte:
+  repetitions: 4
+  intervalle: 20
+
+# Le menu d'échange : 6 lignes de 9 cases, numérotées de 0 (en haut à gauche) à 53. Les cases qui ne sont dans aucune
+# liste ni aucun bouton reçoivent le décor. Les textes des boutons sont dans messages.yml (section menu).
+menu:
+  # Cases où le joueur pose ses objets (à gauche) et cases où il voit l'offre de l'autre (à droite), dans le même
+  # ordre et en même nombre : la n-ième case de gauche chez l'un est la n-ième case de droite chez l'autre.
+  cases-joueur:
+    - 9
+    - 10
+    - 11
+    - 18
+    - 19
+    - 20
+    - 21
+    - 27
+    - 28
+    - 29
+    - 30
+    - 36
+    - 37
+    - 38
+    - 39
+    - 47
+    - 48
+  cases-partenaire:
+    - 15
+    - 16
+    - 17
+    - 23
+    - 24
+    - 25
+    - 26
+    - 32
+    - 33
+    - 34
+    - 35
+    - 41
+    - 42
+    - 43
+    - 44
+    - 50
+    - 51
+  boutons:
+    # Votre état : pas prêt, prêt, compte à rebours. Un clic passe de l'un à l'autre (ou arrête le compte à rebours).
+    statut:
+      case: 0
+      pas-pret: RED_STAINED_GLASS_PANE
+      pret: LIME_STAINED_GLASS_PANE
+      decompte: LIME_STAINED_GLASS_PANE
+    # L'état de l'autre joueur.
+    statut-partenaire:
+      case: 8
+      pas-pret: RED_STAINED_GLASS_PANE
+      pret: LIME_STAINED_GLASS_PANE
+      decompte: LIME_STAINED_GLASS_PANE
+    annuler:
+      case: 4
+      matiere: BARRIER
+    # Vos SHCoins et votre EXP : un clic ouvre la saisie du montant.
+    argent:
+      case: 45
+      matiere: GOLD_INGOT
+    exp:
+      case: 46
+      matiere: EXPERIENCE_BOTTLE
+    # Les SHCoins et l'EXP de l'autre joueur.
+    argent-partenaire:
+      case: 53
+      matiere: GOLD_INGOT
+    exp-partenaire:
+      case: 52
+      matiere: EXPERIENCE_BOTTLE
+  # Décor des autres cases, sans infobulle.
+  decor: BLACK_STAINED_GLASS_PANE
+
+# Saisie des montants (SHCoins, EXP) : dialogue du jeu, ou chat pour un client trop ancien pour les dialogues.
+saisie:
+  # false : toujours par le chat.
+  dialogues: true
+  # Version de protocole minimale du client pour un dialogue (771 = 1.21.6), lue par ViaVersion s'il est installé.
+  protocole-min: 771
+  # Le joueur est aveuglé pendant un dialogue : le texte se lit sur fond noir.
+  aveugler-pendant-dialogues: true
+  # Délai pour répondre (dialogue ou chat), en secondes. Passé ce délai, la réponse est ignorée et le menu revient.
+  delai: 120
+
+# Sons joués au joueur seul. nom : nom du son Minecraft (vide = aucun son), volume, hauteur.
+sons:
+  # Demande d'échange reçue (celui qui la reçoit).
+  demande-recue:
+    nom: BLOCK_NOTE_BLOCK_PLING
+    volume: 0.6
+    hauteur: 1.5
+  # L'échange commence : la demande est acceptée (les deux joueurs).
+  debut:
+    nom: ENTITY_EXPERIENCE_ORB_PICKUP
+    volume: 0.35
+    hauteur: 1.2
+  # Échange fait (les deux joueurs).
+  fait:
+    nom: ENTITY_EXPERIENCE_ORB_PICKUP
+    volume: 0.35
+    hauteur: 1.2
+  # Échange annulé (les deux joueurs).
+  annule:
+    nom: ENTITY_VILLAGER_NO
+    volume: 0.6
+    hauteur: 1.0
+  # Clic refusé dans le menu (case de l'autre, compte à rebours en cours, montant impossible).
+  refus:
+    nom: ENTITY_VILLAGER_NO
+    volume: 0.6
+    hauteur: 1.0
+  # Chaque seconde du compte à rebours.
+  decompte:
+    nom: BLOCK_NOTE_BLOCK_HAT
+    volume: 0.5
+    hauteur: 1.0
+  # Compte à rebours arrêté : une offre a changé ou un joueur n'est plus prêt.
+  decompte-arrete:
+    nom: BLOCK_NOTE_BLOCK_HARP
+    volume: 0.5
+    hauteur: 1.2
+  # Clic sur un bouton du menu (prêt, argent, EXP).
+  clic:
+    nom: UI_BUTTON_CLICK
+    volume: 0.25
+    hauteur: 1.0
+
+# Historique pour le staff (/shechange log).
+historique:
+  # Lignes par page.
+  lignes-par-page: 8
+  # Format des dates (motif Java : dd jour, MM mois, yy année, HH heure, mm minutes).
+  format-date: "dd/MM/yy HH:mm"
+
+# Base MariaDB du journal des échanges. Demande un redémarrage.
+base-de-donnees:
+  hote: localhost
+  port: 3306
+  base: skyhand
+  utilisateur: shechange
+  mot-de-passe: "CHANGE_ME"
+  # Table du journal (créée au démarrage si elle manque).
+  table: shechange_echanges
+  # Connexions ouvertes en même temps vers la base.
+  connexions: 2

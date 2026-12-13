@@ -1,0 +1,51 @@
+name: SHEchange
+version: '${project.version}'
+main: org.Cry_Legende.sHEchange.SHEchange
+api-version: '1.21'
+author: Cry_Legende
+description: "Échanges entre deux joueurs : objets, SHCoins et EXP dans un menu commun, avec compte à rebours."
+# Tous facultatifs. Vault : argent des échanges. PlaceholderAPI : %shechange_demandes%. ViaVersion : version du client
+# pour choisir entre dialogue et chat.
+softdepend:
+  - Vault
+  - PlaceholderAPI
+  - ViaVersion
+# Chargées par Paper dans le classloader du plugin : le serveur n'embarque que les pilotes MySQL et SQLite.
+libraries:
+  - com.zaxxer:HikariCP:5.1.0
+  - org.mariadb.jdbc:mariadb-java-client:3.4.1
+
+commands:
+  echange:
+    description: Échanger des objets, des SHCoins et de l'EXP avec un joueur.
+    usage: /<command> <joueur|accepter|refuser|couper>
+    aliases:
+      - trade
+  shechange:
+    description: Administration de SHEchange.
+    usage: /<command> <log|show|cancel|reload>
+
+permissions:
+  shechange.use:
+    description: /echange (demander, accepter, refuser, couper les demandes).
+    default: op
+  shechange.admin:
+    description: Toutes les sous-commandes de /shechange.
+    default: op
+    children:
+      shechange.admin.log: true
+      shechange.admin.show: true
+      shechange.admin.cancel: true
+      shechange.admin.reload: true
+  shechange.admin.log:
+    description: /shechange log, l'historique des échanges d'un joueur.
+    default: op
+  shechange.admin.show:
+    description: /shechange show, le détail d'un échange.
+    default: op
+  shechange.admin.cancel:
+    description: /shechange cancel, annuler l'échange en cours d'un joueur.
+    default: op
+  shechange.admin.reload:
+    description: Recharger config.yml et messages.yml.
+    default: op

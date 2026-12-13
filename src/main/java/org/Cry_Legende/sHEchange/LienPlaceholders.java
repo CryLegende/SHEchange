@@ -1,0 +1,48 @@
+package org.Cry_Legende.sHEchange;
+
+import me.clip.placeholderapi.expansion.PlaceholderExpansion;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+
+/**
+ * %shechange_demandes% : on si le joueur accepte les demandes d'échange, off s'il les a coupées. Seule classe qui touche
+ * à PlaceholderAPI : sans lui elle n'est jamais chargée.
+ */
+final class LienPlaceholders extends PlaceholderExpansion {
+
+    private final SHEchange plugin;
+
+    LienPlaceholders(SHEchange plugin) {
+        this.plugin = plugin;
+    }
+
+    @Override
+    public @NotNull String getIdentifier() {
+        return "shechange";
+    }
+
+    @Override
+    public @NotNull String getAuthor() {
+        return "Cry_Legende";
+    }
+
+    @Override
+    public @NotNull String getVersion() {
+        return plugin.getPluginMeta().getVersion();
+    }
+
+    @Override
+    public boolean persist() {
+        return true;
+    }
+
+    @Override
+    public String onRequest(OfflinePlayer joueur, @NotNull String params) {
+        Player p = joueur == null ? null : joueur.getPlayer();
+        if (!params.equalsIgnoreCase("demandes") || p == null) {
+            return null;
+        }
+        return plugin.echanges().accepteDemandes(p) ? "on" : "off";
+    }
+}
