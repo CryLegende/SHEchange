@@ -6,7 +6,8 @@
 # revérifié (argent, EXP, offres) puis tout part en même temps, ou rien. Changer une offre retire l'état « prêt » des
 # deux. Menu fermé, déconnexion, mort, téléportation, changement de monde ou de mode de jeu, dégât subi, arrêt du
 # serveur ou rechargement du plugin : l'échange est annulé et chacun récupère son offre (dans l'inventaire d'abord, le
-# reste posé sur lui comme un /give). Chaque échange, fait ou annulé, est noté dans la base de données.
+# reste posé sur lui comme un /give). Chaque échange, fait ou annulé, est noté dans la base de données ; un échange fait
+# écrit aussi une ligne dans les fichiers du staff (option journal, SHLogs).
 #
 # Commandes des joueurs (permission shechange.use) :
 #   /echange <joueur>            Envoie une demande d'échange (alias /trade). Si ce joueur vous a déjà fait une
@@ -196,6 +197,13 @@ sons:
     nom: UI_BUTTON_CLICK
     volume: 0.25
     hauteur: 1.0
+
+# Commande lancée par la console après chaque échange fait, pour en garder une trace dans les fichiers du staff (SHLogs :
+# plugins/SHLogs/SHEchange/<mois>/echanges). Vide : aucune. L'historique complet reste dans la base (/shechange log).
+# {joueur1} : celui qui a fait la demande, {joueur2} : celui qui l'a acceptée, {donne1} et {donne2} : ce que chacun a
+# donné (SHCoins, EXP, objets ; mots dans messages.yml, section journal), {duree} : secondes entre l'ouverture du menu et
+# la fin.
+journal: "shlogs SHEchange echanges {joueur1} -> échange avec {joueur2} ({joueur1} a donné {donne1} ; {joueur2} a donné {donne2})"
 
 # Historique pour le staff (/shechange log).
 historique:

@@ -630,7 +630,9 @@ final class Echange {
         for (Player x : p) {
             reglages.son("fait").jouer(x);
         }
-        plugin.journal().noter(Journal.Ligne.fait(this, donne0, donne1));
+        Journal.Ligne ligne = Journal.Ligne.fait(this, donne0, donne1);
+        plugin.journal().noter(ligne);
+        plugin.tracer(ligne);
     }
 
     /** La vérification finale a échoué : rien n'a bougé, plus personne n'est prêt, les deux joueurs savent pourquoi. */

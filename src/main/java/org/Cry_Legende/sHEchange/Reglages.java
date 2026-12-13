@@ -74,6 +74,8 @@ final class Reglages {
     final int delaiSaisie;
     // sons
     final Map<String, Son> sons = new HashMap<>();
+    // trace de chaque échange fait (commande de la console)
+    final String journal;
     // historique
     final int lignesParPage;
     final String formatDate;
@@ -152,6 +154,7 @@ final class Reglages {
             }
         }
 
+        journal = c.getString("journal", "");
         lignesParPage = Math.max(1, Math.min(30, c.getInt("historique.lignes-par-page", 8)));
         formatDate = c.getString("historique.format-date", "dd/MM/yy HH:mm");
     }

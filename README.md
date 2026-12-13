@@ -37,7 +37,8 @@ Utilisé sur : **Opale**.
   n'est pas permis ; une seule demande en attente entre deux joueurs, un seul échange à la fois par joueur.
 
 Chaque échange, fait ou annulé, est noté dans une table MariaDB (objets complets, argent, EXP), lisible en jeu avec
-`/shechange log` et `/shechange show`.
+`/shechange log` et `/shechange show`. Un échange fait lance aussi la commande `journal` de `config.yml` : par défaut une
+ligne dans SHLogs (`plugins/SHLogs/SHEchange/<mois>/echanges`) avec les deux joueurs et ce que chacun a donné.
 
 ## Pour les autres plugins
 

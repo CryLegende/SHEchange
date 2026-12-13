@@ -214,6 +214,12 @@ annule:
   # /shechange cancel (les deux joueurs).
   staff: "<avertissement>Un membre du staff a <gold>annulé</gold> votre échange avec <gold>{joueur}</gold>."
 
+# Mots de la ligne « journal » de config.yml ({donne1}, {donne2}).
+journal:
+  argent: "{montant} SHCoins"
+  exp: "{montant} EXP"
+  rien: "rien"
+
 # Raisons d'annulation dans l'historique du staff.
 raisons:
   bouton: "annulé par un joueur"

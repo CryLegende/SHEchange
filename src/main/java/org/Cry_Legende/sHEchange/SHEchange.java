@@ -141,6 +141,36 @@ public final class SHEchange extends JavaPlugin {
         return s != null ? s : c.createSection(nom);
     }
 
+    /** Lance la commande « journal » de config.yml pour un échange fait (au tick suivant, par la console). */
+    void tracer(Journal.Ligne l) {
+        Textes t = textes;
+        String rien = t.brut("journal.rien");
+        String donne1 = Trace.donne(argent(t, l.argent1()), exp(t, l.exp1()), l.resume1(), rien);
+        String donne2 = Trace.donne(argent(t, l.argent2()), exp(t, l.exp2()), l.resume2(), rien);
+        String c = Trace.commande(reglages.journal, "joueur1", l.nom1(), "joueur2", l.nom2(), "donne1", donne1,
+                "donne2", donne2, "duree", (Math.max(0, l.fin() - l.debut()) + 500) / 1000);
+        if (c.isEmpty() || !isEnabled()) {
+            return;
+        }
+        getServer().getGlobalRegionScheduler().run(this, tache -> {
+            try {
+                if (!getServer().dispatchCommand(getServer().getConsoleSender(), c)) {
+                    getLogger().warning("Commande « journal » inconnue : " + c);
+                }
+            } catch (RuntimeException e) {
+                getLogger().warning("Commande « journal » en erreur (" + e.getMessage() + ") : " + c);
+            }
+        });
+    }
+
+    private static String argent(Textes t, java.math.BigDecimal v) {
+        return v == null || v.signum() <= 0 ? null : t.brut("journal.argent", "montant", Montants.nombre(v.doubleValue()));
+    }
+
+    private static String exp(Textes t, long v) {
+        return v <= 0 ? null : t.brut("journal.exp", "montant", Montants.nombre(v));
+    }
+
     // ------------------------------------------------------------------ fils
 
     /** Vrai sur le fil principal du serveur (jamais en même temps que les mondes). */
