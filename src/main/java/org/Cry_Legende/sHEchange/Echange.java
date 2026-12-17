@@ -647,14 +647,15 @@ final class Echange {
         plugin.echanges().termine(this);
         plugin.echanges().rendu(cotes[0].id, this);
         plugin.echanges().rendu(cotes[1].id, this);
+        // noté avant les messages : tout est déjà parti, l'échange reste dans le journal quoi qu'il arrive ensuite
+        Journal.Ligne ligne = Journal.Ligne.fait(this, donne0, donne1);
+        plugin.journal().noter(ligne);
+        plugin.tracer(ligne);
         rapport(p[0], cotes[0], cotes[1], donne1, donne0);
         rapport(p[1], cotes[1], cotes[0], donne0, donne1);
         for (Player x : p) {
             reglages.son("fait").jouer(x);
         }
-        Journal.Ligne ligne = Journal.Ligne.fait(this, donne0, donne1);
-        plugin.journal().noter(ligne);
-        plugin.tracer(ligne);
     }
 
     /** La vérification finale a échoué : rien n'a bougé, plus personne n'est prêt, les deux joueurs savent pourquoi. */
@@ -691,9 +692,22 @@ final class Echange {
         }
     }
 
+    /** Quantité la plus grande qu'accepte l'infobulle d'un objet dans le chat. */
+    static final int INFOBULLE_MAX = 99;
+
     /** Nom de l'objet dans sa couleur du jeu, avec son infobulle au survol. */
     static Component nomObjet(ItemStack o) {
-        return o.effectiveName().hoverEvent(o.asHoverEvent());
+        int quantite = quantiteInfobulle(o.getAmount());
+        ItemStack survol = quantite == o.getAmount() ? o : o.asQuantity(quantite);
+        return o.effectiveName().hoverEvent(survol.asHoverEvent());
+    }
+
+    /**
+     * Quantité donnée à l'infobulle : le jeu ne la prend que de 1 à {@value #INFOBULLE_MAX}, et des piles réunies
+     * dépassent (six piles de 64 font 384). La ligne du message garde la vraie quantité.
+     */
+    static int quantiteInfobulle(int quantite) {
+        return Math.clamp(quantite, 1, INFOBULLE_MAX);
     }
 
     /** Les piles pareilles réunies (quantités additionnées, sans limite de pile) : une ligne par objet. */
