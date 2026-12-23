@@ -3,6 +3,7 @@ package org.Cry_Legende.sHEchange;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
@@ -73,17 +74,48 @@ final class Menu implements InventoryHolder {
         bouton(r.argentPartenaire, argent, "menu.argent-partenaire", nomLui, Montants.nombre(lui.argent.doubleValue()));
         bouton(r.boutonExp, r.exp, "menu.exp", nomLui, Montants.nombre(moi.exp));
         bouton(r.expPartenaire, r.exp, "menu.exp-partenaire", nomLui, Montants.nombre(lui.exp));
+        pages(moi.joueur());
     }
 
     private void bouton(Reglages.Bouton b, boolean actif, String cle, String nomLui, String montant) {
         if (!actif) {
-            if (dessine[b.caseMenu()] != DECOR) {
-                dessine[b.caseMenu()] = DECOR;
-                inventaire.setItem(b.caseMenu(), decor(r.decor));
-            }
+            retirer(b);
             return;
         }
         icone(b.caseMenu(), b.matiere(), 1, cle, nomLui, 0, montant);
+    }
+
+    /** Les pages d'inventaire du joueur : rien à montrer s'il n'en a qu'une, ou s'il ne peut pas en changer ici. */
+    private void pages(Player p) {
+        if (r.boutonPages == null) {
+            return;
+        }
+        Pages pages = echange.plugin.pages();
+        int nombre = p == null ? 0 : pages.nombre(p);
+        int portee = nombre < 2 ? 0 : pages.portee(p);
+        if (portee < 1) {
+            retirer(r.boutonPages);
+            return;
+        }
+        int caseMenu = r.boutonPages.caseMenu();
+        String signature = "pages|" + portee + '|' + nombre;
+        if (signature.equals(dessine[caseMenu])) {
+            return;
+        }
+        dessine[caseMenu] = signature;
+        Textes t = echange.plugin.textes();
+        Object[] valeurs = {"page", portee, "pages", nombre, "clic-suivante", r.droitSuivante ? "droit" : "gauche",
+                "clic-precedente", r.droitSuivante ? "gauche" : "droit"};
+        // la quantité de l'icône est le numéro de la page portée, comme l'objet des pages dans l'inventaire
+        inventaire.setItem(caseMenu, icone(r.boutonPages.matiere(), portee, t.nom("menu.pages.nom", valeurs),
+                t.lore("menu.pages.lore", valeurs)));
+    }
+
+    private void retirer(Reglages.Bouton b) {
+        if (dessine[b.caseMenu()] != DECOR) {
+            dessine[b.caseMenu()] = DECOR;
+            inventaire.setItem(b.caseMenu(), decor(r.decor));
+        }
     }
 
     private static final Object DECOR = new Object();
@@ -108,7 +140,7 @@ final class Menu implements InventoryHolder {
         inventaire.setItem(caseMenu, icone(m, quantite, t.nom(cle + ".nom", valeurs), t.lore(cle + ".lore", valeurs)));
     }
 
-    private static ItemStack icone(Material m, int quantite, Component nom, List<Component> lore) {
+    static ItemStack icone(Material m, int quantite, Component nom, List<Component> lore) {
         ItemStack o = new ItemStack(m, Math.max(1, Math.min(m.getMaxStackSize(), quantite)));
         ItemMeta meta = o.getItemMeta();
         meta.displayName(nom);
@@ -117,7 +149,7 @@ final class Menu implements InventoryHolder {
         return o;
     }
 
-    private static ItemStack decor(Material m) {
+    static ItemStack decor(Material m) {
         ItemStack o = new ItemStack(m);
         ItemMeta meta = o.getItemMeta();
         meta.setHideTooltip(true);

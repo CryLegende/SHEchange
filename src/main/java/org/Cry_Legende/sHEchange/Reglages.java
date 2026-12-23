@@ -63,6 +63,12 @@ final class Reglages {
     final Bouton boutonExp;
     final Bouton argentPartenaire;
     final Bouton expPartenaire;
+    /** Bouton des pages d'inventaire, null s'il n'a pas de place dans le menu. */
+    final Bouton boutonPages;
+    /** Commande lancée par le joueur, {page} = la page à porter. */
+    final String commandePages;
+    /** Un clic droit passe à la page suivante (sinon le clic gauche). */
+    final boolean droitSuivante;
     final Material decor;
     /** Pour chaque case du menu : rôle de la case (voir {@link Clics.Zone}) et indice dans les cases d'objets. */
     final Clics.Zone[] zones = new Clics.Zone[TAILLE_MENU];
@@ -76,9 +82,12 @@ final class Reglages {
     final Map<String, Son> sons = new HashMap<>();
     // trace de chaque échange fait (commande de la console)
     final String journal;
-    // historique
+    // historique du staff, puis celui que voient les joueurs
     final int lignesParPage;
     final String formatDate;
+    final int joursHistorique;
+    final int maximumHistorique;
+    final int objetsNommes;
 
     Reglages(FileConfiguration c, Logger log) {
         ConfigurationSection r = section(c, "regles");
@@ -134,6 +143,9 @@ final class Reglages {
                 boutonArgent.caseMenu(), boutonExp.caseMenu(), argentPartenaire.caseMenu(), expPartenaire.caseMenu()}) {
             placer(b, Clics.Zone.BOUTON, -1);
         }
+        boutonPages = pages(c, log);
+        commandePages = c.getString("menu.boutons.pages.commande", "pages {page}").strip();
+        droitSuivante = !"gauche".equalsIgnoreCase(c.getString("menu.boutons.pages.clic-suivante", "droit").strip());
 
         dialogues = c.getBoolean("saisie.dialogues", true);
         protocoleMin = c.getInt("saisie.protocole-min", 771);
@@ -157,6 +169,9 @@ final class Reglages {
         journal = c.getString("journal", "");
         lignesParPage = Math.max(1, Math.min(30, c.getInt("historique.lignes-par-page", 8)));
         formatDate = c.getString("historique.format-date", "dd/MM/yy HH:mm");
+        joursHistorique = Math.max(1, c.getInt("historique.joueur.jours", 30));
+        maximumHistorique = Math.max(1, Math.min(500, c.getInt("historique.joueur.maximum", 50)));
+        objetsNommes = Math.max(1, Math.min(17, c.getInt("historique.joueur.objets-nommes", 4)));
     }
 
     Son son(String cle) {
@@ -175,6 +190,21 @@ final class Reglages {
         }
         zones[caseMenu] = zone;
         indices[caseMenu] = indice;
+    }
+
+    /** Le bouton des pages ne prend jamais la place d'un autre : une case déjà prise (ou absente) le retire du menu. */
+    private Bouton pages(FileConfiguration c, Logger log) {
+        String chemin = "menu.boutons.pages";
+        int i = c.getInt(chemin + ".case", -1);
+        if (i < 0) {
+            return null;
+        }
+        if (i >= TAILLE_MENU || zones[i] != Clics.Zone.DECOR) {
+            log.warning("config.yml, " + chemin + ".case : la case " + i + " est hors du menu ou déjà prise, bouton retiré.");
+            return null;
+        }
+        placer(i, Clics.Zone.BOUTON, -1);
+        return new Bouton(i, mat(c, chemin + ".matiere", Material.PAPER, log));
     }
 
     private static int[] cases(List<Integer> liste) {

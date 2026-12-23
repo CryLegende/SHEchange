@@ -6,7 +6,7 @@
 
     <groupId>org.Cry_Legende</groupId>
     <artifactId>SHEchange</artifactId>
-    <version>1.1.2</version>
+    <version>1.2.0</version>
     <packaging>jar</packaging>
 
     <name>SHEchange</name>
@@ -107,6 +107,20 @@
             <groupId>com.viaversion</groupId>
             <artifactId>viaversion-api</artifactId>
             <version>5.12.1</version>
+            <scope>provided</scope>
+        </dependency>
+        <!-- Facultatif : seule la classe LienPages s'en sert (jar installé dans le dépôt Maven local par mvn install) -->
+        <dependency>
+            <groupId>org.Cry_Legende</groupId>
+            <artifactId>SHInventoryPages</artifactId>
+            <version>2.5.0</version>
+            <scope>provided</scope>
+        </dependency>
+        <!-- Facultatif : seule la classe LienSkins s'en sert (mvn install dans SHSkins) -->
+        <dependency>
+            <groupId>org.Cry_Legende</groupId>
+            <artifactId>SHSkins</artifactId>
+            <version>3.2.0</version>
             <scope>provided</scope>
         </dependency>
         <!-- Chargés par Paper (libraries: de plugin.yml) : le serveur n'embarque que les pilotes MySQL et SQLite -->

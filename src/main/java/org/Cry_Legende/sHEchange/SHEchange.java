@@ -28,6 +28,8 @@ public final class SHEchange extends JavaPlugin {
     private Journal journal;
     private Saisie saisie;
     private DialogBlindness aveugle;
+    private Historique historique;
+    private Pages pages = Pages.AUCUNE;
     private volatile Economy economie;
     private Thread principal;
     private volatile boolean arret;
@@ -57,8 +59,11 @@ public final class SHEchange extends JavaPlugin {
         echanges = new Echanges(this);
         aveugle = new DialogBlindness(this, reglages.aveugler);
         saisie = new Saisie(this);
-        pm.registerEvents(aveugle, this);
+        historique = new Historique(this);
+        lierPages(pm);
+        // aveugle s'inscrit lui-même
         pm.registerEvents(saisie, this);
+        pm.registerEvents(historique, this);
         pm.registerEvents(new Ecouteurs(this), this);
         Commandes commandes = new Commandes(this);
         for (String nom : new String[]{"echange", "shechange"}) {
@@ -82,6 +87,9 @@ public final class SHEchange extends JavaPlugin {
         if (echanges != null) {
             echanges.arreterTout();
         }
+        if (historique != null) {
+            historique.fermerTout();
+        }
         if (saisie != null) {
             saisie.vider();
         }
@@ -90,6 +98,18 @@ public final class SHEchange extends JavaPlugin {
         }
         if (journal != null) {
             journal.fermer();
+        }
+    }
+
+    /** Pages d'inventaire : la classe qui touche à SHInventoryPages n'est chargée que s'il est là. */
+    private void lierPages(PluginManager pm) {
+        if (!pm.isPluginEnabled("SHInventoryPages")) {
+            return;
+        }
+        try {
+            pages = LienPages.ouvrir();
+        } catch (RuntimeException | LinkageError e) {
+            getLogger().warning("SHInventoryPages présent mais inutilisable, pas de bouton des pages : " + e);
         }
     }
 
@@ -224,6 +244,14 @@ public final class SHEchange extends JavaPlugin {
 
     DialogBlindness aveugle() {
         return aveugle;
+    }
+
+    Historique historique() {
+        return historique;
+    }
+
+    Pages pages() {
+        return pages;
     }
 
     /** L'économie de Vault (SHCoins), ou null sans Vault ni économie. */

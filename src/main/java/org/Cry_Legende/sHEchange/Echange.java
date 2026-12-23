@@ -5,6 +5,7 @@ import net.kyori.adventure.text.Component;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryType;
@@ -61,6 +62,10 @@ final class Echange {
         boolean rendu;
         /** Son menu s'est fermé de lui-même (l'annulation vient de là) : rien à refermer. */
         boolean menuFerme;
+        /** Tick du dernier clic de son inventaire qu'un autre plugin a pris pour lui (l'objet des pages d'inventaire). */
+        int clicTiers = Integer.MIN_VALUE;
+        /** Ce clic a ouvert un autre menu : il est refusé et le menu de l'échange revient au tick suivant. */
+        boolean aRouvrir;
 
         Cote(int indice, Player p) {
             this.indice = indice;
@@ -238,7 +243,7 @@ final class Echange {
             }
             case AJOUTER -> ajouter(p, c, e);
             case RETIRER -> retirer(p, c, i);
-            case BOUTON -> bouton(p, c, brut);
+            case BOUTON -> bouton(p, c, brut, e.getClick());
             default -> {
                 // IGNORER
             }
@@ -316,7 +321,7 @@ final class Echange {
         dessiner();
     }
 
-    private void bouton(Player p, Cote c, int caseMenu) {
+    private void bouton(Player p, Cote c, int caseMenu, ClickType clic) {
         if (caseMenu == reglages.statut.caseMenu()) {
             basculerPret(p, c);
         } else if (caseMenu == reglages.annuler.caseMenu()) {
@@ -325,7 +330,22 @@ final class Echange {
             saisir(p, c, "argent");
         } else if (caseMenu == reglages.boutonExp.caseMenu() && reglages.exp) {
             saisir(p, c, "exp");
+        } else if (reglages.boutonPages != null && caseMenu == reglages.boutonPages.caseMenu()) {
+            changerPage(p, c, clic.isRightClick() == reglages.droitSuivante);
         }
+    }
+
+    /**
+     * Porte la page d'inventaire suivante ou précédente par la commande de config, comme l'objet des pages dans l'inventaire
+     * du bas. L'offre est gardée par l'échange, pas par l'inventaire : elle ne bouge pas, et personne ne cesse d'être prêt.
+     */
+    private void changerPage(Player p, Cote c, boolean suivante) {
+        int nombre = plugin.pages().nombre(p);
+        int portee = nombre < 2 ? 0 : plugin.pages().portee(p);
+        if (portee >= 1 && !reglages.commandePages.isEmpty()) {
+            p.performCommand(reglages.commandePages.replace("{page}", String.valueOf(Pages.voisine(portee, nombre, suivante))));
+        }
+        c.menu.dessiner();
     }
 
     private void basculerPret(Player p, Cote c) {
@@ -508,6 +528,58 @@ final class Echange {
         }
         c.menuFerme = true;
         return true;
+    }
+
+    /**
+     * Un autre plugin a pris pour lui un clic du joueur dans son inventaire (l'objet des pages d'inventaire) : la page
+     * portée a pu changer, le bouton des pages suit au tick suivant.
+     */
+    synchronized void clicTiers(Player p, Cote c) {
+        if (phase != Phase.OUVERT) {
+            return;
+        }
+        c.clicTiers = Bukkit.getCurrentTick();
+        p.getScheduler().run(plugin, t -> {
+            synchronized (this) {
+                if (phase == Phase.OUVERT) {
+                    c.menu.dessiner();
+                }
+            }
+        }, null);
+    }
+
+    /**
+     * Le menu vient d'être remplacé par un autre. Vrai si c'est la suite d'un clic que cet autre plugin a pris (la liste des
+     * pages d'inventaire, par un maj-clic) : cet autre menu est refusé ({@link #ouvertureRefusee}) et celui de l'échange
+     * revient au tick suivant, au lieu d'annuler un échange que personne n'a voulu quitter.
+     */
+    synchronized boolean remplace(Player p, Cote c) {
+        if (phase != Phase.OUVERT || c.fermetureAttendue || c.saisie != 0
+                || Bukkit.getCurrentTick() - (long) c.clicTiers > DELAI_CLIC_TIERS) {
+            return false;
+        }
+        c.menuFerme = true;
+        c.aRouvrir = true;
+        p.getScheduler().run(plugin, t -> revenir(p, c), null);
+        return true;
+    }
+
+    /** Ticks après un clic pris par un autre plugin pendant lesquels le menu qu'il ouvre est la suite de ce clic. */
+    private static final int DELAI_CLIC_TIERS = 2;
+
+    synchronized boolean ouvertureRefusee(Cote c, Inventory autre) {
+        return phase == Phase.OUVERT && c.aRouvrir && autre.getHolder(false) != c.menu;
+    }
+
+    private synchronized void revenir(Player p, Cote c) {
+        if (phase != Phase.OUVERT || !c.aRouvrir) {
+            return;
+        }
+        c.aRouvrir = false;
+        c.menuFerme = false;
+        if (p.isOnline() && !afficher(p, c)) {
+            annuler(Raison.MENU, null);
+        }
     }
 
     /** Menu fermé par le joueur (Échap) ou par un autre plugin : l'échange est annulé. Fil du joueur. */

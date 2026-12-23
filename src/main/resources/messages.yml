@@ -122,6 +122,17 @@ menu:
     lore:
       - ""
       - "<dark_gray><b>« </b><gray>{joueur} donne <green>{montant} EXP</green> <dark_gray><b>»"
+  # Les autres pages d'inventaire du joueur. {page} : la page portée, {pages} : leur nombre, {clic-suivante} et
+  # {clic-precedente} : « droit » ou « gauche » (menu.boutons.pages.clic-suivante de config.yml).
+  pages:
+    nom: "<aqua>Vos pages d'inventaire <gray>(<aqua>{page}</aqua>/<aqua>{pages}</aqua>)"
+    lore:
+      - ""
+      - "<dark_gray><b>« </b><gray>Proposez des objets de toutes vos pages,"
+      - "<gray>votre offre ne bouge pas. <dark_gray><b>»"
+      - ""
+      - "<gray>Clic {clic-suivante} <dark_gray><b>»</b> <aqua>Page suivante"
+      - "<gray>Clic {clic-precedente} <dark_gray><b>»</b> <aqua>Page précédente"
   # Les deux offres sont vides : prêt refusé.
   offre-vide: "<erreur>Ajoutez quelque chose à l'échange avant d'être prêt."
   # Prêt refusé : le joueur n'a plus ce qu'il offre. {solde} : ce qu'il a.
@@ -219,6 +230,71 @@ annule:
   arret: "<avertissement>L'échange avec <gold>{joueur}</gold> est <gold>annulé</gold>, le serveur redémarre."
   # /shechange cancel (les deux joueurs).
   staff: "<avertissement>Un membre du staff a <gold>annulé</gold> votre échange avec <gold>{joueur}</gold>."
+
+# /echange historique : la liste des derniers échanges faits du joueur, puis ce que chacun a donné dans celui qu'il choisit.
+# {joueur} : l'autre joueur, {date} : la date (historique.format-date de config.yml), {id} : le numéro de l'échange.
+historique:
+  # Sous le message de /echange tapé seul.
+  astuce: '<info>Tapez <yellow><click:run_command:"/echange historique"><hover:show_text:"<gray>Cliquez pour ouvrir">/echange historique</hover></click></yellow> pour revoir vos derniers échanges.'
+  titre: "<dark_gray><b>Échange</b> <dark_gray>| Historique"
+  titre-detail: "<dark_gray><b>Échange</b> <dark_gray>| {joueur}"
+  # Un échange dans la liste. Les lignes {donne} et {recu} deviennent ce que le joueur a donné et reçu (« lignes » plus bas).
+  echange:
+    nom: "<yellow>{joueur}"
+    lore:
+      - "<dark_gray>{date}"
+      - ""
+      - "<red>Vous avez donné"
+      - "{donne}"
+      - ""
+      - "<green>Vous avez reçu"
+      - "{recu}"
+      - ""
+      - "<gray><i>(( <yellow>Cliquez pour voir les objets</yellow> ))"
+  lignes:
+    argent: "<dark_gray> ▪ <gold>{montant} SHCoins"
+    exp: "<dark_gray> ▪ <green>{montant} EXP"
+    objet: "<dark_gray> ▪ <white>{quantite} <objet>"
+    # Au-delà de historique.joueur.objets-nommes de config.yml.
+    autres: "<dark_gray> ▪ <gray>et {nombre} autres objets"
+    rien: "<dark_gray> ▪ <gray>rien"
+  # Aucun échange. {jours} : historique.joueur.jours de config.yml.
+  vide:
+    nom: "<gray>Aucun échange"
+    lore:
+      - ""
+      - "<dark_gray><b>« </b><gray>Vos échanges des {jours} derniers jours"
+      - "<gray>s'afficheront ici. <dark_gray><b>»"
+  # Le détail d'un échange : à gauche ce que le joueur a donné, à droite ce qu'il a reçu.
+  donne:
+    nom: "<red>Vous avez donné"
+    lore: []
+  recu:
+    nom: "<green>Vous avez reçu"
+    lore: []
+  date:
+    nom: "<yellow>Échange avec {joueur}"
+    lore:
+      - "<dark_gray>{date}"
+      - "<dark_gray>n°{id}"
+  argent:
+    nom: "<gold>{montant} SHCoins"
+    lore: []
+  exp:
+    nom: "<green>{montant} EXP"
+    lore: []
+  precedente:
+    nom: "<gray>Page précédente"
+    lore: []
+  suivante:
+    nom: "<gray>Page suivante"
+    lore: []
+  fermer:
+    nom: "<red>Fermer"
+    lore: []
+  retour:
+    nom: "<red>⤾ Retour <gray>(Clic)"
+    lore: []
 
 # Mots de la ligne « journal » de config.yml ({donne1}, {donne2}).
 journal:

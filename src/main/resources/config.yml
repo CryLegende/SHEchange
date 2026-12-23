@@ -15,6 +15,7 @@
 #   /echange accepter [joueur]   Accepte une demande (les boutons du message font pareil).
 #   /echange refuser [joueur]    Refuse une demande.
 #   /echange couper              Coupe ou rétablit les demandes reçues (gardé sur le joueur, même après un redémarrage).
+#   /echange historique          Ses derniers échanges, avec ce qu'il a donné et reçu ; un clic montre les objets.
 #
 # Commandes du staff (console comprise) :
 #   /shechange log <joueur> [page]   Historique des échanges d'un joueur, du plus récent au plus ancien. Survol d'une
@@ -27,7 +28,8 @@
 #                                    base-de-donnees demande un redémarrage.
 #
 # Permissions :
-#   shechange.use                    /echange (demander, accepter, refuser, couper). Défaut : op (donnée par LuckPerms).
+#   shechange.use                    /echange (demander, accepter, refuser, couper, historique). Défaut : op (donnée par
+#                                    LuckPerms).
 #   shechange.admin                  Toutes les sous-commandes de /shechange (op) :
 #     shechange.admin.log              log
 #     shechange.admin.show             show
@@ -141,6 +143,16 @@ menu:
     exp-partenaire:
       case: 52
       matiere: EXPERIENCE_BOTTLE
+    # Les pages d'inventaire du joueur (SHInventoryPages) : un clic porte une autre page, dont les objets se proposent
+    # comme les autres ; l'offre déjà posée ne bouge pas. Pas de bouton sans SHInventoryPages, ni pour un joueur qui n'a
+    # qu'une page ou qui ne peut pas en changer là où il est. case à -1 : aucun bouton.
+    pages:
+      case: 49
+      matiere: PAPER
+      # Commande lancée par le joueur, {page} = le numéro de la page à porter.
+      commande: "pages {page}"
+      # Clic qui passe à la page suivante, droit ou gauche ; l'autre revient à la précédente.
+      clic-suivante: droit
   # Décor des autres cases, sans infobulle.
   decor: BLACK_STAINED_GLASS_PANE
 
@@ -197,6 +209,11 @@ sons:
     nom: UI_BUTTON_CLICK
     volume: 0.25
     hauteur: 1.0
+  # Changement de page dans l'historique (/echange historique).
+  page:
+    nom: ITEM_BOOK_PAGE_TURN
+    volume: 0.8
+    hauteur: 1.0
 
 # Commande lancée par la console après chaque échange fait, pour en garder une trace dans les fichiers du staff (SHLogs :
 # plugins/SHLogs/SHEchange/<mois>/echanges). Vide : aucune. L'historique complet reste dans la base (/shechange log).
@@ -205,12 +222,20 @@ sons:
 # la fin.
 journal: "shlogs SHEchange echanges {joueur1} -> échange avec {joueur2} ({joueur1} a donné {donne1} ; {joueur2} a donné {donne2})"
 
-# Historique pour le staff (/shechange log).
+# Historique des échanges.
 historique:
-  # Lignes par page.
+  # Lignes par page dans le chat du staff (/shechange log).
   lignes-par-page: 8
   # Format des dates (motif Java : dd jour, MM mois, yy année, HH heure, mm minutes).
   format-date: "dd/MM/yy HH:mm"
+  # Ce que chaque joueur revoit lui-même (/echange historique) : ses échanges faits, du plus récent au plus ancien. La base
+  # garde tout, le staff voit le reste avec /shechange log.
+  joueur:
+    # Échanges des N derniers jours, et N au plus.
+    jours: 30
+    maximum: 50
+    # Objets nommés de chaque côté dans la description d'un échange ; le reste est compté.
+    objets-nommes: 4
 
 # Base MariaDB du journal des échanges. Demande un redémarrage.
 base-de-donnees:

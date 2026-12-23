@@ -10,6 +10,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerGameModeChangeEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -23,6 +24,8 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 final class Ecouteurs implements Listener {
 
     private final SHEchange plugin;
+    /** Dernier clic joué par l'échange (fil principal) : un clic annulé qui n'est pas lui a été pris par un autre plugin. */
+    private InventoryClickEvent joue;
 
     Ecouteurs(SHEchange plugin) {
         this.plugin = plugin;
@@ -40,6 +43,7 @@ final class Ecouteurs implements Listener {
         if (m == null || !(e.getWhoClicked() instanceof Player p)) {
             return;
         }
+        joue = e;
         Echange.Cote c = m.echange.coteDe(p.getUniqueId());
         // un clic n'agit que sur le côté de celui qui clique : le menu d'un autre (vu par un autre plugin) est refusé
         if (!plugin.principal() || c == null || c.indice != m.cote) {
@@ -47,6 +51,32 @@ final class Ecouteurs implements Listener {
             return;
         }
         m.echange.clic(p, m.echange.cote(m.cote), e);
+    }
+
+    /** Un clic du joueur dans son inventaire, déjà pris par un autre plugin (qui l'a annulé). */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void clicTiers(InventoryClickEvent e) {
+        if (!e.isCancelled() || e == joue || !plugin.principal() || e.getRawSlot() < Reglages.TAILLE_MENU) {
+            return;
+        }
+        Menu m = menu(e.getView());
+        if (m == null || !(e.getWhoClicked() instanceof Player p)) {
+            return;
+        }
+        Echange.Cote c = m.echange.coteDe(p.getUniqueId());
+        if (c != null && c.indice == m.cote) {
+            m.echange.clicTiers(p, c);
+        }
+    }
+
+    /** Le menu qu'un autre plugin ouvre par-dessus l'échange après un clic qu'il a pris : l'échange garde l'écran. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void ouverture(InventoryOpenEvent e) {
+        Echange ech = plugin.echanges().de(e.getPlayer().getUniqueId());
+        Echange.Cote c = ech == null ? null : ech.coteDe(e.getPlayer().getUniqueId());
+        if (c != null && ech.ouvertureRefusee(c, e.getInventory())) {
+            e.setCancelled(true);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -80,6 +110,9 @@ final class Ecouteurs implements Listener {
             }
         }
         Echange.Cote c = m.echange.cote(m.cote);
+        if (e.getReason() == InventoryCloseEvent.Reason.OPEN_NEW && plugin.principal() && m.echange.remplace(p, c)) {
+            return;
+        }
         if (!m.echange.fermetureImprevue(c)) {
             return;
         }

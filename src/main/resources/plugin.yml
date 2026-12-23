@@ -5,11 +5,14 @@ api-version: '1.21'
 author: Cry_Legende
 description: "Échanges entre deux joueurs : objets, SHCoins et EXP dans un menu commun, avec compte à rebours."
 # Tous facultatifs. Vault : argent des échanges. PlaceholderAPI : %shechange_demandes%. ViaVersion : version du client
-# pour choisir entre dialogue et chat.
+# pour choisir entre dialogue et chat. SHInventoryPages : bouton des pages du menu ; démarré avant et arrêté après ce
+# plugin, il range encore une offre rendue à l'arrêt du serveur. SHSkins : têtes de l'historique.
 softdepend:
   - Vault
   - PlaceholderAPI
   - ViaVersion
+  - SHInventoryPages
+  - SHSkins
 # Chargées par Paper dans le classloader du plugin : le serveur n'embarque que les pilotes MySQL et SQLite.
 libraries:
   - com.zaxxer:HikariCP:5.1.0
@@ -18,7 +21,7 @@ libraries:
 commands:
   echange:
     description: Échanger des objets, des SHCoins et de l'EXP avec un joueur.
-    usage: /<command> <joueur|accepter|refuser|couper>
+    usage: /<command> <joueur|accepter|refuser|couper|historique>
     aliases:
       - trade
   shechange:
@@ -27,7 +30,7 @@ commands:
 
 permissions:
   shechange.use:
-    description: /echange (demander, accepter, refuser, couper les demandes).
+    description: /echange (demander, accepter, refuser, couper les demandes, historique).
     default: op
   shechange.admin:
     description: Toutes les sous-commandes de /shechange.

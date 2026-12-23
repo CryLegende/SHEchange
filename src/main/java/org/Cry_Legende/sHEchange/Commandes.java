@@ -30,6 +30,7 @@ final class Commandes implements TabExecutor {
     private static final Set<String> ACCEPTER = Set.of("accepter", "accept");
     private static final Set<String> REFUSER = Set.of("refuser", "deny");
     private static final Set<String> COUPER = Set.of("couper", "toggle");
+    private static final Set<String> HISTORIQUE = Set.of("historique", "history");
     private static final List<String> ADMIN = List.of("log", "show", "cancel", "reload");
 
     private final SHEchange plugin;
@@ -62,6 +63,7 @@ final class Commandes implements TabExecutor {
         }
         if (a.length == 0) {
             t.envoyer(p, "usage");
+            t.envoyer(p, "historique.astuce");
             return;
         }
         String sous = a[0].toLowerCase(Locale.ROOT);
@@ -73,6 +75,8 @@ final class Commandes implements TabExecutor {
             e.refuser(p, nom);
         } else if (COUPER.contains(sous)) {
             t.envoyer(p, e.couper(p) ? "couper.retabli" : "couper.coupe");
+        } else if (HISTORIQUE.contains(sous)) {
+            plugin.historique().ouvrir(p, 0);
         } else {
             e.demander(p, a[0]);
         }
@@ -316,7 +320,7 @@ final class Commandes implements TabExecutor {
             return out;
         }
         if (a.length == 1) {
-            filtrer(List.of("accepter", "refuser", "couper"), a[0], out);
+            filtrer(List.of("accepter", "refuser", "couper", "historique"), a[0], out);
             for (Player p : Bukkit.getOnlinePlayers()) {
                 if (p != moi && moi.canSee(p) && !Echanges.cache(p)) {
                     filtrer(List.of(p.getName()), a[0], out);

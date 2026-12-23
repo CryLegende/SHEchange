@@ -200,6 +200,42 @@ final class Journal {
         });
     }
 
+    /**
+     * Les échanges faits (jamais les annulés) de ce joueur depuis « depuis », du plus récent au plus ancien, « max » au
+     * plus, sans leurs objets ; « suite » est appelée sur le fil du journal.
+     */
+    void derniers(UUID joueur, long depuis, int max, Consumer<List<Ligne>> suite, Runnable erreur) {
+        String colonnes = "`id`, `debut`, `fin`, `issue`, `raison`, `joueur1`, `nom1`, `joueur2`, `nom2`, `argent1`, `argent2`, "
+                + "`exp1`, `exp2`, `resume1`, `resume2`";
+        String fin = " AND `debut` >= ? AND `issue` = 'fait' ORDER BY `debut` DESC LIMIT ?";
+        fil.execute(() -> {
+            try (Connection c = source.getConnection();
+                 PreparedStatement ps = c.prepareStatement("SELECT * FROM ((SELECT " + colonnes + " FROM `" + table
+                         + "` WHERE `joueur1` = ?" + fin + ") UNION ALL (SELECT " + colonnes + " FROM `" + table
+                         + "` WHERE `joueur2` = ? AND `joueur1` <> ?" + fin + ")) t ORDER BY `debut` DESC, `id` DESC LIMIT ?")) {
+                String id = joueur.toString();
+                ps.setString(1, id);
+                ps.setLong(2, depuis);
+                ps.setInt(3, max);
+                ps.setString(4, id);
+                ps.setString(5, id);
+                ps.setLong(6, depuis);
+                ps.setInt(7, max);
+                ps.setInt(8, max);
+                List<Ligne> lignes = new ArrayList<>();
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        lignes.add(lire(rs, false));
+                    }
+                }
+                suite.accept(lignes);
+            } catch (SQLException | RuntimeException e) {
+                log.log(Level.WARNING, "Lecture des derniers échanges de " + joueur + " impossible : " + e.getMessage());
+                erreur.run();
+            }
+        });
+    }
+
     /** Un échange complet (objets compris) ; « suite » reçoit null s'il n'existe pas. Sur le fil du journal. */
     void detail(long id, Consumer<Ligne> suite, Runnable erreur) {
         fil.execute(() -> {
