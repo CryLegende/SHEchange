@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.logging.Level;
 
 /**
  * Un échange entre deux joueurs. Côté 0 : celui qui a fait la demande, côté 1 : celui qui l'a acceptée.
@@ -682,7 +683,9 @@ final class Echange {
                 public boolean deposer(int cote, double montant) {
                     return eco.depositPlayer(p[cote], montant).transactionSuccess();
                 }
-            }, cotes[0].argent.doubleValue(), cotes[1].argent.doubleValue());
+            }, cotes[0].argent.doubleValue(), cotes[1].argent.doubleValue(), e -> plugin.getLogger().log(Level.SEVERE,
+                    "Erreur de l'économie pendant l'échange entre " + cotes[0].nom + " (donne " + cotes[0].argent.toPlainString()
+                            + " SHCoins) et " + cotes[1].nom + " (donne " + cotes[1].argent.toPlainString() + ")", e));
             switch (issue) {
                 case SOLDE_0 -> {
                     echecFinal(0, "argent", p);
