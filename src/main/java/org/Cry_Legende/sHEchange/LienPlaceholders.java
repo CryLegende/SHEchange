@@ -14,8 +14,15 @@ final class LienPlaceholders extends PlaceholderExpansion {
 
     private final SHEchange plugin;
 
-    LienPlaceholders(SHEchange plugin) {
+    private LienPlaceholders(SHEchange plugin) {
         this.plugin = plugin;
+    }
+
+    /** Déclare les variables à PlaceholderAPI ; rend de quoi les retirer à l'arrêt du plugin. */
+    static Runnable ouvrir(SHEchange plugin) {
+        LienPlaceholders lien = new LienPlaceholders(plugin);
+        lien.register();
+        return lien::unregister;
     }
 
     @Override

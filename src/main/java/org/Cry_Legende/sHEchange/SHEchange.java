@@ -3,13 +3,13 @@ package org.Cry_Legende.sHEchange;
 import net.milkbowl.vault.economy.Economy;
 import org.Cry_Legende.socle.DialogBlindness;
 import org.Cry_Legende.socle.FichierConfig;
+import org.Cry_Legende.socle.Socle;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
-import org.bukkit.permissions.Permission;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -32,6 +32,8 @@ public final class SHEchange extends JavaPlugin {
     private DialogBlindness aveugle;
     private Historique historique;
     private Pages pages = Pages.AUCUNE;
+    private Runnable retirerVariables = () -> {
+    };
     private volatile Economy economie;
     private Thread principal;
     private volatile boolean arret;
@@ -39,13 +41,8 @@ public final class SHEchange extends JavaPlugin {
     @Override
     public void onEnable() {
         principal = Thread.currentThread();
+        Socle.demarrer(this);
         PluginManager pm = getServer().getPluginManager();
-        // un premier chargement à chaud n'enregistre pas les permissions de plugin.yml
-        for (Permission p : getPluginMeta().getPermissions()) {
-            if (pm.getPermission(p.getName()) == null) {
-                pm.addPermission(p);
-            }
-        }
         try {
             config = FichierConfig.charger(this, "config.yml");
             reglages = new Reglages(config, getLogger());
@@ -74,7 +71,7 @@ public final class SHEchange extends JavaPlugin {
             c.setTabCompleter(commandes);
         }
         if (pm.isPluginEnabled("PlaceholderAPI")) {
-            new LienPlaceholders(this).register();
+            retirerVariables = LienPlaceholders.ouvrir(this);
         }
         // l'économie peut s'enregistrer après ce plugin : vérifiée une fois tous les plugins démarrés
         getServer().getGlobalRegionScheduler().run(this, t -> {
@@ -86,6 +83,7 @@ public final class SHEchange extends JavaPlugin {
     @Override
     public void onDisable() {
         arret = true;
+        retirerVariables.run();
         if (echanges != null) {
             echanges.arreterTout();
         }
