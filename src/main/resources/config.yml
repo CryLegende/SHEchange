@@ -36,7 +36,10 @@
 #     shechange.admin.cancel           cancel
 #     shechange.admin.reload           reload
 #
-# Placeholder (PlaceholderAPI) : %shechange_demandes% = on si le joueur accepte les demandes, off s'il les a coupées.
+# Variables (PlaceholderAPI) :
+#   %shechange_demandes%        on si le joueur accepte les demandes, off s'il les a coupées.
+#   %shechange_demandes_par%    Ceux dont il a une demande encore valable, « ;Tom;tom;Lea;lea; » (vide sans demande) : un
+#                               menu y cherche « ;Tom; » avant de proposer d'accepter.
 #
 # Autres plugins : SHEchange lance l'évènement DemandeEchangeEvent (annulable) avant chaque demande ; un plugin qui
 # l'annule (SHIgnore pour un joueur ignoré) bloque la demande et prévient lui-même le joueur. Le journal de l'argent
@@ -216,9 +219,9 @@ sons:
     hauteur: 1.0
 
 # Commandes lancées par la console quand une demande d'échange arrive chez un joueur, en plus du message avec ses boutons.
-# {joueur} : celui qui la reçoit, {demandeur} : celui qui la fait. Vide : aucune.
-# Exemple, une fenêtre de SHDialogs : "shdialogs open demande-echange {joueur} {demandeur}"
-demande-commandes: []
+# {joueur} : celui qui la reçoit, {demandeur} : celui qui la fait. Vide : aucune. Exemple, une fenêtre de SHDialogs :
+#   - "shdialogs open demande-echange {joueur} {demandeur}"
+demande-commandes:
 
 # Commande lancée par la console après chaque échange fait, pour en garder une trace dans les fichiers du staff (SHLogs :
 # plugins/SHLogs/SHEchange/<mois>/echanges). Vide : aucune. L'historique complet reste dans la base (/shechange log).

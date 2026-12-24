@@ -2,7 +2,7 @@
 #
 # Préfixes : <succes>, <info>, <avertissement> ou <erreur> en tête d'un texte mettent le préfixe de la section
 # « prefixes » (sa couleur suit le type du message). Valeurs : {joueur}, {montant}... comme écrit à côté de chaque
-# texte. Un texte peut avoir plusieurs lignes (liste). Un texte vide ("") n'affiche rien.
+# texte. Un texte peut avoir plusieurs lignes (liste). Un texte vide ("") ou une liste vide n'affiche rien.
 # Les « < » à afficher tels quels s'écrivent \<.
 
 prefixes:
@@ -86,13 +86,13 @@ menu:
   statut-partenaire:
     pas-pret:
       nom: "<red>{joueur} n'est pas prêt"
-      lore: []
+      lore:
     pret:
       nom: "<green>{joueur} est prêt"
-      lore: []
+      lore:
     decompte:
       nom: "<green>Échange dans <b>{secondes}</b> s"
-      lore: []
+      lore:
   annuler:
     nom: "<red>Annuler l'échange"
     lore:
@@ -268,10 +268,10 @@ historique:
   # Le détail d'un échange : à gauche ce que le joueur a donné, à droite ce qu'il a reçu.
   donne:
     nom: "<red>Vous avez donné"
-    lore: []
+    lore:
   recu:
     nom: "<green>Vous avez reçu"
-    lore: []
+    lore:
   date:
     nom: "<yellow>Échange avec {joueur}"
     lore:
@@ -279,22 +279,22 @@ historique:
       - "<dark_gray>n°{id}"
   argent:
     nom: "<gold>{montant} SHCoins"
-    lore: []
+    lore:
   exp:
     nom: "<green>{montant} EXP"
-    lore: []
+    lore:
   precedente:
     nom: "<gray>Page précédente"
-    lore: []
+    lore:
   suivante:
     nom: "<gray>Page suivante"
-    lore: []
+    lore:
   fermer:
     nom: "<red>Fermer"
-    lore: []
+    lore:
   retour:
     nom: "<red>⤾ Retour <gray>(Clic)"
-    lore: []
+    lore:
 
 # Mots de la ligne « journal » de config.yml ({donne1}, {donne2}).
 journal:

@@ -4,7 +4,7 @@ main: org.Cry_Legende.sHEchange.SHEchange
 api-version: '1.21'
 author: Cry_Legende
 description: "Échanges entre deux joueurs : objets, SHCoins et EXP dans un menu commun, avec compte à rebours."
-# Tous facultatifs. Vault : argent des échanges. PlaceholderAPI : %shechange_demandes%. ViaVersion : version du client
+# Tous facultatifs. Vault : argent des échanges. PlaceholderAPI : %shechange_demandes% et %shechange_demandes_par%. ViaVersion : version du client
 # pour choisir entre dialogue et chat. SHInventoryPages : bouton des pages du menu ; démarré avant et arrêté après ce
 # plugin, il range encore une offre rendue à l'arrêt du serveur. SHSkins : têtes de l'historique.
 softdepend:
