@@ -1,6 +1,8 @@
 package org.Cry_Legende.sHEchange;
 
 import net.milkbowl.vault.economy.Economy;
+import org.Cry_Legende.socle.DialogBlindness;
+import org.Cry_Legende.socle.FichierConfig;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.ConfigurationSection;
