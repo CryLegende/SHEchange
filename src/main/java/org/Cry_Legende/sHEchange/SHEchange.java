@@ -137,7 +137,9 @@ public final class SHEchange extends JavaPlugin {
             fichier = "messages.yml";
             t = new Textes(FichierConfig.charger(this, "messages.yml"));
         } catch (IOException | InvalidConfigurationException | IllegalArgumentException e) {
-            textes.envoyer(s, "admin.recharge-erreur", "fichier", fichier, "erreur", String.valueOf(e.getMessage()));
+            // la cause dit la ligne et le problème sans répéter le nom du fichier
+            Throwable detail = e instanceof InvalidConfigurationException && e.getCause() != null ? e.getCause() : e;
+            textes.envoyer(s, "admin.recharge-erreur", "fichier", fichier, "erreur", String.valueOf(detail.getMessage()));
             return;
         }
         boolean baseChangee = !Objects.equals(section(config, "base-de-donnees").getValues(true),
