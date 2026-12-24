@@ -3,6 +3,9 @@ package org.Cry_Legende.sHEchange;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -75,5 +78,21 @@ class CalculsTest {
         assertEquals("<reset><#5DADE2>x", Textes.depuisLegacy("&#5DADE2x"));
         assertEquals("<green>sans code</green> & rien", Textes.depuisLegacy("<green>sans code</green> & rien"));
         assertEquals("a {b} c", Textes.remplacer("a {x} c", "x", "{b}"));
+    }
+
+    /** Un format de date écrit en français ferait échouer /echange historique : il est remplacé et dit au chargement. */
+    @Test
+    void formatDeDate() {
+        List<String> dits = new ArrayList<>();
+        Logger log = Logger.getAnonymousLogger();
+        log.setUseParentHandlers(false);
+        log.setFilter(r -> {
+            dits.add(r.getMessage());
+            return false;
+        });
+        assertEquals("dd/MM/yyyy", Reglages.formatDate("dd/MM/yyyy", log));
+        assertTrue(dits.isEmpty());
+        assertEquals("dd/MM/yy HH:mm", Reglages.formatDate("jj/MM/aaaa", log));
+        assertEquals(1, dits.size());
     }
 }

@@ -8,6 +8,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -25,6 +26,7 @@ import java.util.logging.Logger;
 final class Reglages {
 
     static final int TAILLE_MENU = 54;
+    private static final String FORMAT_DATE = "dd/MM/yy HH:mm";
 
     /** Un son de la charte : null = aucun son. */
     record Son(Sound son, float volume, float hauteur) {
@@ -172,10 +174,22 @@ final class Reglages {
 
         journal = c.getString("journal", "");
         lignesParPage = Math.max(1, Math.min(30, c.getInt("historique.lignes-par-page", 8)));
-        formatDate = c.getString("historique.format-date", "dd/MM/yy HH:mm");
+        formatDate = formatDate(c.getString("historique.format-date", FORMAT_DATE), log);
         joursHistorique = Math.max(1, c.getInt("historique.joueur.jours", 30));
         maximumHistorique = Math.max(1, Math.min(500, c.getInt("historique.joueur.maximum", 50)));
         objetsNommes = Math.max(1, Math.min(17, c.getInt("historique.joueur.objets-nommes", 4)));
+    }
+
+    /** Le motif de date s'il se lit (« jj/MM/aa » ne se lit pas), sinon celui d'usine. */
+    static String formatDate(String motif, Logger log) {
+        try {
+            new SimpleDateFormat(motif, Locale.FRANCE);
+            return motif;
+        } catch (IllegalArgumentException e) {
+            log.warning("config.yml, historique.format-date : « " + motif + " » ne se lit pas (dd jour, MM mois, yy année, HH heure, mm "
+                    + "minutes), " + FORMAT_DATE + " le remplace.");
+            return FORMAT_DATE;
+        }
     }
 
     Son son(String cle) {
