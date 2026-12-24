@@ -50,17 +50,6 @@ final class Offre<T> {
         return true;
     }
 
-    /** Copies des objets posés, dans l'ordre des cases. */
-    List<T> copies() {
-        List<T> out = new ArrayList<>();
-        for (T o : cases) {
-            if (o != null) {
-                out.add(objets.copie(o, objets.quantite(o)));
-            }
-        }
-        return out;
-    }
-
     /** Retire tout et le rend : l'offre est vide ensuite. */
     List<T> vider() {
         List<T> out = new ArrayList<>();

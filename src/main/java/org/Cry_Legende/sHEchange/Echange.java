@@ -139,10 +139,6 @@ final class Echange {
         return phase;
     }
 
-    synchronized boolean ouvert() {
-        return phase == Phase.OUVERT;
-    }
-
     boolean argentPossible() {
         return reglages.argent && plugin.economie() != null;
     }

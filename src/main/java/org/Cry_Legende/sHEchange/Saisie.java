@@ -86,10 +86,6 @@ final class Saisie implements Listener {
         }
     }
 
-    boolean attend(Player joueur) {
-        return attentes.containsKey(joueur.getUniqueId());
-    }
-
     /** Demande un montant (dialogue, ou chat en secours). Remplace une saisie déjà attendue. Sur le fil du joueur. */
     void demander(Player joueur, String sorte, Ecran ecran, Reponse reponse) {
         UUID id = joueur.getUniqueId();
