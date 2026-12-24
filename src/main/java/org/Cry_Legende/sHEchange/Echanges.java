@@ -188,6 +188,12 @@ final class Echanges {
         t.envoyer(de, "demande.envoyee", "joueur", a.getName());
         t.envoyer(a, "demande.recue", "joueur", de.getName());
         r.son("demande-recue").jouer(a);
+        String recoit = a.getName();
+        String demandeur = de.getName();
+        if (!r.demandeCommandes.isEmpty()) {
+            Bukkit.getScheduler().runTask(plugin, () -> r.demandeCommandes.forEach(commande -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
+                    commande.replace("{joueur}", recoit).replace("{demandeur}", demandeur))));
+        }
         // une seule tâche, à l'expiration : la demande encore là est retirée et les deux joueurs le savent
         de.getScheduler().runDelayed(plugin, tk -> expirer(dm), () -> demandes.retirer(dm), r.expirationDemande * 20L);
     }

@@ -46,6 +46,8 @@ final class Reglages {
     final Set<String> mondesInterdits;
     final Set<GameMode> modes;
     final int expirationDemande;
+    /** Commandes de la console quand une demande arrive ({joueur} la reçoit, {demandeur} la fait). */
+    final java.util.List<String> demandeCommandes;
     final boolean annulerSiDegat;
     // offres
     final boolean argent;
@@ -109,6 +111,7 @@ final class Reglages {
             modes.add(GameMode.SURVIVAL);
         }
         expirationDemande = Math.max(5, r.getInt("expiration-demande", 60));
+        demandeCommandes = java.util.List.copyOf(c.getStringList("demande-commandes"));
         annulerSiDegat = r.getBoolean("annuler-si-degat", true);
 
         argent = c.getBoolean("offres.argent", true);

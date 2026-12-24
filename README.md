@@ -24,6 +24,9 @@ suivante, un clic gauche à la précédente, comme sur l'objet des pages. L'inve
 ne bouge pas, et les objets de chaque page se proposent comme les autres. Le bouton lance une commande au nom du joueur
 (`menu.boutons.pages.commande`) ; il n'existe pas pour un joueur qui n'a qu'une page.
 
+La demande arrive dans le chat, avec ses boutons. `demande-commandes` (`config.yml`) lance en plus des commandes de la
+console, pour ouvrir une fenêtre par exemple : `{joueur}` celui qui reçoit, `{demandeur}` celui qui demande.
+
 `/echange historique` montre au joueur ses derniers échanges faits, avec ce qu'il a donné et reçu ; un clic ouvre les deux
 côtés de l'échange, en lecture seule, avec les vrais objets.
 
