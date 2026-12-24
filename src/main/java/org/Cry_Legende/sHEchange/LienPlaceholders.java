@@ -6,8 +6,9 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * %shechange_demandes% : on si le joueur accepte les demandes d'échange, off s'il les a coupées. Seule classe qui touche
- * à PlaceholderAPI : sans lui elle n'est jamais chargée.
+ * %shechange_demandes% : on si le joueur accepte les demandes d'échange, off s'il les a coupées. %shechange_demandes_par% : ceux
+ * dont il a une demande encore valable, « ;Tom;tom; » (vide sans demande). Seule classe qui touche à PlaceholderAPI : sans lui
+ * elle n'est jamais chargée.
  */
 final class LienPlaceholders extends PlaceholderExpansion {
 
@@ -40,9 +41,13 @@ final class LienPlaceholders extends PlaceholderExpansion {
     @Override
     public String onRequest(OfflinePlayer joueur, @NotNull String params) {
         Player p = joueur == null ? null : joueur.getPlayer();
-        if (!params.equalsIgnoreCase("demandes") || p == null) {
+        if (p == null) {
             return null;
         }
-        return plugin.echanges().accepteDemandes(p) ? "on" : "off";
+        return switch (params.toLowerCase(java.util.Locale.ROOT)) {
+            case "demandes" -> plugin.echanges().accepteDemandes(p) ? "on" : "off";
+            case "demandes_par" -> plugin.echanges().demandesDe(p.getUniqueId());
+            default -> null;
+        };
     }
 }

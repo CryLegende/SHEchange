@@ -46,6 +46,18 @@ final class Echanges {
         return ouverts.size() / 2;
     }
 
+    /**
+     * Ceux dont ce joueur a une demande encore valable, « ;Tom;tom; » : encadrés, pour qu'un menu cherche « ;Tom; » sans trouver
+     * « Tomas », et aussi en minuscules. Vide sans demande.
+     */
+    String demandesDe(java.util.UUID joueur) {
+        StringBuilder noms = new StringBuilder();
+        for (Demandes.Demande d : demandes.recues(joueur, System.nanoTime())) {
+            noms.append(noms.isEmpty() ? ";" : "").append(d.nomDe()).append(';').append(d.nomDe().toLowerCase(java.util.Locale.ROOT)).append(';');
+        }
+        return noms.toString();
+    }
+
     int nombreDemandes() {
         return demandes.nombre();
     }

@@ -61,7 +61,7 @@ principal) avec `getDemandeur()` et `getCible()`. Un plugin qui l'annule bloque 
 
 ## Dépendances
 
-- Optionnelles : `Vault` (SHCoins), `PlaceholderAPI` (`%shechange_demandes%`), `ViaVersion` (dialogue ou chat selon la
+- Optionnelles : `Vault` (SHCoins), `PlaceholderAPI` (`%shechange_demandes%`, `%shechange_demandes_par%`), `ViaVersion` (dialogue ou chat selon la
   version du client), `SHInventoryPages` (bouton des pages ; une offre rendue à l'arrêt du serveur est encore rangée dans
   les pages), `SHSkins` (têtes de l'historique)
 - Chargées par Paper (`libraries:`) : HikariCP, pilote MariaDB
@@ -99,6 +99,7 @@ d'utiliser.
 | Placeholder | Valeur |
 |---|---|
 | `%shechange_demandes%` | `on` si le joueur accepte les demandes d'échange, `off` s'il les a coupées. |
+| `%shechange_demandes_par%` | Ceux dont il a une demande encore valable, `;Tom;tom;Lea;lea;` (vide sans demande) : un menu y cherche `;Tom;` avant de proposer d'accepter. |
 
 ## Configuration
 
