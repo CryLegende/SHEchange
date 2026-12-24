@@ -723,6 +723,11 @@ final class Echange {
         Journal.Ligne ligne = Journal.Ligne.fait(this, donne0, donne1);
         plugin.journal().noter(ligne);
         plugin.tracer(ligne);
+        // l'argent est déjà écrit par l'économie, l'inventaire ne l'est sinon que toutes les quelques minutes : un serveur coupé
+        // net rendrait l'objet à son ancien propriétaire, payé, ou le laisserait aux deux
+        for (Player x : p) {
+            x.saveData();
+        }
         rapport(p[0], cotes[0], cotes[1], donne1, donne0);
         rapport(p[1], cotes[1], cotes[0], donne0, donne1);
         for (Player x : p) {
